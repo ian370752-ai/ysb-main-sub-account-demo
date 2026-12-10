@@ -173,6 +173,20 @@ table.perm td.c{text-align:center;color:#888}
 .combo-opt{padding:5px 8px;font-size:13px;color:#555;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .combo-opt:hover,.combo-opt.hi{background:#fff3e8;color:#ff6a00}
 .combo-opt.none{color:#aaa;cursor:default;background:#fff}
+/* 多选用户筛选器（下单/支付/取消用户）：固定宽度，超长省略 */
+.combo.mcombo .mval{cursor:pointer;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;padding-right:20px}
+.mcombo-pop{display:none;position:absolute;left:0;top:27px;width:196px;background:#fff;border:1px solid #ddd;box-shadow:0 4px 14px rgba(0,0,0,.14);z-index:72;padding:6px}
+.combo.mcombo.open .mcombo-pop{display:block}
+.mcombo-pop .msearch,.mcombo-pop .msearch{width:100%;height:26px;border:1px solid #ddd;padding:0 6px;font-size:12px;box-sizing:border-box;outline:0}
+.mcombo-pop .msearch:focus{border-color:#ff9a55}
+.mlist{max-height:180px;overflow:auto;margin-top:4px}
+.mopt{padding:5px 6px;font-size:12px;color:#555;cursor:pointer;display:flex;align-items:center;gap:7px}
+.mopt:hover{background:#fff3e8}
+.mopt .mk{width:13px;height:13px;border:1px solid #ccc;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;flex:0 0 auto;line-height:1}
+.mopt.on .mk{background:#ff6a00;border-color:#ff6a00}
+.mopt.none{color:#aaa;cursor:default}
+.mfoot2{text-align:right;border-top:1px solid #eee;padding-top:4px;margin-top:4px}
+.mfoot2 a{color:#3377bb;cursor:pointer;font-size:12px}
 .audit-link{margin-left:auto;color:#ff6a00;cursor:pointer;white-space:nowrap}
 .audit-link:hover{text-decoration:underline}
 </style>
@@ -242,7 +256,9 @@ table.perm td.c{text-align:center;color:#888}
           <select id="oTime"><option value="">下单时间</option><option value="today">今天</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option><option value="custom">自定义</option></select>
           <span class="date">📅 <input type="date" id="oFrom" style="width:110px"> - <input type="date" id="oTo" style="width:110px"></span>
           <select id="oMore"><option value="">更多 ▾</option><option value="aftersale">仅有售后订单</option><option value="paid">仅已支付</option></select>
-          <span id="buyerFilterWrap"></span>
+          <span class="filter-item"><span class="lab">下单用户：</span><span class="combo mcombo" data-mcombo="buyer" style="width:150px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
+          <span class="filter-item"><span class="lab">支付用户：</span><span class="combo mcombo" data-mcombo="payer" style="width:150px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
+          <span class="filter-item"><span class="lab">取消用户：</span><span class="combo mcombo" data-mcombo="canceller" style="width:150px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
           <button class="btn-o" data-act="searchOrders">搜索</button>
           <button class="btn-b" data-act="tip">按筛选结果批量下载 ▾</button>
         </div>
@@ -337,16 +353,8 @@ const ORDERS = [
   {no:"YS20261108001290",time:"2026-11-08 11:09",user:"陈艳",store:"测试演示专用",goods:"葡萄糖酸钙锌片 × 20",pay:"128.00",off:"0.00",real:"128.00",status:"已完成",code:"574070514678781",ops:[{w:"陈艳",a:"提交订单",t:"2026-11-08 11:09",n:"下单成员：陈艳"},{w:"张明",a:"完成支付",t:"2026-11-08 11:16",n:"微信支付 ¥128.00"},{w:"张明",a:"商家发货",t:"2026-11-08 14:09",n:"药店管理员确认发货"},{w:"陈艳",a:"确认收货",t:"2026-11-10 11:09",n:"买家确认收货"}]}
 ];
 const ORDER_OPS={};const ORDER_CODES=[574070514677545,574070514677531,574070514677528,574070514677512];ORDERS.forEach((o,i)=>{ORDER_OPS[o.no]=o.ops;o.code=ORDER_CODES[i%ORDER_CODES.length];});
-const state={page:"home",role:"admin",orderStatus:"全部订单",grants:{},buyers:[],buyerDraft:[],guestApply:null};
+const state={page:"home",role:"admin",orderStatus:"全部订单",grants:{},buyers:[],buyerDraft:[],payerDraft:[],payerApplied:[],cancelDraft:[],cancelApplied:[],guestApply:null};
 const activeNames=()=>MEMBERS.filter(m=>m.status==="生效中").map(m=>m.name);
-function syncBuyerUI(){
-  const wrap=document.getElementById("buyerFilterWrap");if(!wrap||!document.getElementById("buyerMulti"))return;
-  wrap.querySelector(".multi-btn").textContent=state.buyerDraft.length?state.buyerDraft.join('、')+' ▾':'下单用户（多选） ▾';
-  wrap.querySelectorAll("[data-buyer]").forEach(b=>{
-    b.checked=b.dataset.buyer==="__ALL__"?state.buyerDraft.length===activeNames().length:state.buyerDraft.includes(b.dataset.buyer);
-  });
-}
-
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._timer);t._timer=setTimeout(()=>t.style.display="none",1800);}
 function openModal(html,wide){const m=document.getElementById("modal");m.innerHTML='<button class="modal-close" type="button" title="关闭" onclick="closeModal()">×</button>'+html;m.className="modal"+(wide?" wide":"");document.getElementById("mask").classList.add("open");}
 function openApplyModal(){
@@ -374,7 +382,7 @@ function renderSidebar(){
 }
 const STORES=["测试演示专用","广州分店","深圳分店","东莞分店"];
 function comboInit(){
-    document.querySelectorAll(".combo").forEach(c=>{
+    document.querySelectorAll(".combo:not(.mcombo)").forEach(c=>{
     if(c.dataset.init) return; c.dataset.init="1";
     const input=c.querySelector("input"),pop=c.querySelector(".combo-pop");
     input.addEventListener("focus",()=>showCombo(c));
@@ -396,17 +404,48 @@ function showCombo(c){
   c.classList.add("open");
 }
 function comboVal(id){const c=document.querySelector('.combo[data-combo="'+id+'"]');return c?c.querySelector("input").value.trim():"";}
+// ===== 多选用户筛选器：下单/支付/取消用户 =====
+function mcomboOpts(kind){
+  if(kind==="buyer") return [...new Set(ORDERS.map(o=>o.user))];
+  if(kind==="payer") return [...new Set(ORDERS.flatMap(o=>o.ops.filter(x=>x.a==="完成支付").map(x=>x.w)))];
+  if(kind==="canceller") return [...new Set(ORDERS.flatMap(o=>o.ops.filter(x=>x.a==="取消订单").map(x=>x.w)))];
+  return [];
+}
+function mDraft(kind){return kind==="buyer"?state.buyerDraft:kind==="payer"?state.payerDraft:state.cancelDraft;}
+function setMDraft(kind,v){if(kind==="buyer")state.buyerDraft=v;else if(kind==="payer")state.payerDraft=v;else state.cancelDraft=v;}
+function mcomboInit(){
+  document.querySelectorAll(".mcombo").forEach(c=>{
+    if(c.dataset.init)return;c.dataset.init="1";
+    const mval=c.querySelector(".mval"),ms=c.querySelector(".msearch");
+    mval.addEventListener("click",e=>{e.stopPropagation();toggleMCombo(c);});
+    ms.addEventListener("click",e=>e.stopPropagation());
+    ms.addEventListener("input",()=>showMCombo(c));
+  });
+}
+function toggleMCombo(c){
+  const willOpen=!c.classList.contains("open");
+  document.querySelectorAll(".mcombo.open").forEach(x=>x.classList.remove("open"));
+  if(willOpen){c.classList.add("open");const ms=c.querySelector(".msearch");ms.value="";showMCombo(c);setTimeout(()=>ms.focus(),0);}
+}
+function showMCombo(c){
+  const kind=c.dataset.mcombo,ms=c.querySelector(".msearch"),q=ms.value.trim().toLowerCase(),sel=mDraft(kind);
+  const hit=mcomboOpts(kind).filter(x=>x.toLowerCase().includes(q));
+  c.querySelector(".mlist").innerHTML=hit.length
+    ? hit.map(x=>'<div class="mopt'+(sel.includes(x)?' on':'')+'" data-mopt="'+x+'"><span class="mk">'+(sel.includes(x)?'✓':'')+'</span>'+x+'</div>').join('')
+    : '<div class="mopt none">无匹配成员</div>';
+}
+function syncMComboUI(){
+  document.querySelectorAll(".mcombo").forEach(c=>{
+    const kind=c.dataset.mcombo,sel=mDraft(kind),mval=c.querySelector(".mval");
+    mval.value=sel.length?sel.join("、"):"";
+    mval.title=sel.join("、");
+    mval.placeholder=sel.length?"":"全部成员";
+  });
+}
 function renderOrders(){
   const area=document.getElementById("orderArea");
-  const wrap=document.getElementById("buyerFilterWrap");
-  if(state.role==="admin"){
-    if(!document.getElementById("buyerMulti")){
-      let labs='<label><input type="checkbox" data-buyer="__ALL__"> 全部成员</label><hr>';
-      MEMBERS.filter(m=>m.status==="生效中").forEach(m=>{labs+='<label><input type="checkbox" data-buyer="'+m.name+'"> '+m.name+'</label>';});
-      wrap.innerHTML='<span class="multi" id="buyerMulti"><button class="multi-btn" type="button" data-act="buyerToggle">下单用户（多选）</button><div class="multi-pop">'+labs+'</div></span>';
-    }
-    syncBuyerUI();
-  } else wrap.innerHTML='';
+  // 非管理员视图隐藏三类用户筛选器
+  document.querySelectorAll(".mcombo").forEach(c=>{const fi=c.closest(".filter-item");if(fi)fi.style.display=state.role==="admin"?"":"none";});
   const kw=comboVal("kw").toLowerCase(), store=comboVal("store"), type=document.getElementById("oType").value;
   const scope=document.getElementById("oScope").value, tm=document.getElementById("oTime").value;
   const from=document.getElementById("oFrom").value, to=document.getElementById("oTo").value;
@@ -416,6 +455,8 @@ function renderOrders(){
     if(state.role==="member"&&o.user!=="陈艳") return false;
     if(state.orderStatus!=="全部订单"&&o.status!==state.orderStatus) return false;
     if(state.buyers.length&&!state.buyers.includes(o.user)) return false;
+    if(state.payerApplied.length&&!o.ops.some(x=>x.a==="完成支付"&&state.payerApplied.includes(x.w))) return false;
+    if(state.cancelApplied.length&&!o.ops.some(x=>x.a==="取消订单"&&state.cancelApplied.includes(x.w))) return false;
     if(kw&&!(o.no.toLowerCase().includes(kw)||o.goods.toLowerCase().includes(kw))) return false;
     if(store&&!o.store.includes(store)) return false;
     if(scope==="仅本店"&&o.store!=="测试演示专用") return false;
@@ -567,7 +608,7 @@ function render(){
 
 document.getElementById("demoFab").onclick=()=>document.getElementById("demoPanel").classList.toggle("open");
 document.getElementById("pageSeg").onclick=e=>{const b=e.target.closest("button[data-page]");if(!b)return;state.page=b.dataset.page;render();};
-document.getElementById("roleSeg").onclick=e=>{const b=e.target.closest("button[data-role]");if(!b)return;state.role=b.dataset.role;state.buyers=[];state.buyerDraft=[];render();};
+document.getElementById("roleSeg").onclick=e=>{const b=e.target.closest("button[data-role]");if(!b)return;state.role=b.dataset.role;state.buyers=[];state.buyerDraft=[];state.payerDraft=[];state.payerApplied=[];state.cancelDraft=[];state.cancelApplied=[];syncMComboUI();render();};
 document.getElementById("orderTabs").onclick=e=>{const a=e.target.closest("a[data-status]");if(!a)return;state.orderStatus=a.dataset.status;document.querySelectorAll("#orderTabs a").forEach(x=>x.classList.toggle("cur",x===a));renderOrders();};
 document.getElementById("mask").onclick=e=>{if(e.target.id==="mask")closeModal();};
 document.addEventListener("click",e=>{
@@ -615,8 +656,7 @@ document.addEventListener("click",e=>{
       '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'权限已保存（Demo）\')">保存</button></div>';
     openModal(h,true);return;
   }
-  if(act==="buyerToggle"){document.getElementById("buyerMulti").classList.toggle("open");return;}
-  if(act==="searchOrders"){state.buyers=state.buyerDraft.slice();renderOrders();toast("已按筛选条件查询（Demo）");return;}
+  if(act==="searchOrders"){state.buyers=state.buyerDraft.slice();state.payerApplied=state.payerDraft.slice();state.cancelApplied=state.cancelDraft.slice();renderOrders();toast("已按筛选条件查询（Demo）");return;}
   if(act==="payDetail"){const pd=el.closest(".pay-detail");if(pd)pd.classList.toggle("open");return;}
   if(act==="opLog"||act==="orderDetail"){
     const kw=comboVal("kw").toLowerCase(),store=comboVal("store");
@@ -691,16 +731,17 @@ document.addEventListener("click",e=>{
   if(c){const on=!c.classList.contains("on");c.classList.toggle("on",on);c.querySelector(".box").textContent=on?"✓":"";return;}
   const a=e.target.closest("[data-all]");
   if(a){const chips=[...a.closest(".perm-group").querySelectorAll("[data-perm]")];const on=!chips.every(x=>x.classList.contains("on"));chips.forEach(x=>{x.classList.toggle("on",on);x.querySelector(".box").textContent=on?"✓":"";});a.classList.toggle("on",on);a.querySelector(".box").textContent=on?"✓":"";return;}
-  if(!e.target.closest("#buyerMulti")){const m=document.getElementById("buyerMulti");if(m)m.classList.remove("open");}
+  if(!e.target.closest(".mcombo")) document.querySelectorAll(".mcombo.open").forEach(x=>x.classList.remove("open"));
+  const mo=e.target.closest(".mopt[data-mopt]");
+  if(mo){const c=mo.closest(".mcombo"),kind=c.dataset.mcombo,v=mo.dataset.mopt,d=mDraft(kind);
+    setMDraft(kind,d.includes(v)?d.filter(x=>x!==v):d.concat(v));syncMComboUI();showMCombo(c);return;}
+  const mc=e.target.closest('[data-act="mclear"]');
+  if(mc){const c=mc.closest(".mcombo");setMDraft(c.dataset.mcombo,[]);syncMComboUI();showMCombo(c);return;}
   const opt=e.target.closest(".combo-opt[data-val]");
   if(opt){const c=opt.closest(".combo");c.querySelector("input").value=opt.dataset.val;c.classList.remove("open");return;}
 });
-document.addEventListener("change",e=>{
-  const b=e.target.closest("[data-buyer]");if(!b)return;
-  if(b.dataset.buyer==="__ALL__") state.buyerDraft=b.checked?activeNames():[];
-  else state.buyerDraft=b.checked?state.buyerDraft.concat(b.dataset.buyer):state.buyerDraft.filter(x=>x!==b.dataset.buyer);
-  syncBuyerUI();const m=document.getElementById("buyerMulti");if(m)m.classList.add("open");
-});
+
+mcomboInit();syncMComboUI();
 render();
 </script>
 </body>
