@@ -99,7 +99,10 @@ table.grid td .amt{font-weight:700;color:#333}
 .demo-note{background:#f7f7f7;border-radius:4px;padding:8px 10px;color:#777;font-size:11px;line-height:1.6}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:9500;display:none;align-items:center;justify-content:center}
 .mask.open{display:flex}
-.modal{background:#fff;width:740px;max-height:82vh;overflow:auto;border-radius:6px;padding:20px 22px}
+.modal{background:#fff;width:740px;max-height:82vh;overflow:auto;border-radius:6px;padding:20px 22px;position:relative}
+.modal-close{position:absolute;right:14px;top:12px;width:26px;height:26px;border:0;background:#f2f2f2;color:#888;border-radius:4px;font-size:18px;line-height:26px;cursor:pointer;text-align:center;padding:0}
+.modal-close:hover{background:#e4e4e4;color:#333}
+.modal h3{padding-right:36px}
 .modal h3{margin:0 0 14px;font-size:16px}
 .modal .mfoot{margin-top:16px;text-align:right}
 .modal .mfoot button{margin-left:8px}
@@ -327,7 +330,7 @@ function syncBuyerUI(){
 }
 
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._timer);t._timer=setTimeout(()=>t.style.display="none",1800);}
-function openModal(html,wide){const m=document.getElementById("modal");m.innerHTML=html;m.className="modal"+(wide?" wide":"");document.getElementById("mask").classList.add("open");}
+function openModal(html,wide){const m=document.getElementById("modal");m.innerHTML='<button class="modal-close" type="button" title="关闭" onclick="closeModal()">×</button>'+html;m.className="modal"+(wide?" wide":"");document.getElementById("mask").classList.add("open");}
 function openApplyModal(){
   let opts=STORES.map(s=>'<option>'+s+'</option>').join('');
   openModal('<h3>申请加入药店</h3>'+
@@ -469,6 +472,7 @@ function renderMembers(){
         '<div><b>申请人：</b>'+state.guestApply.name+'（'+state.guestApply.phone+'）</div>'+
         '<div><b>申请时间：</b>'+state.guestApply.time+'</div>'+
         '<div><b>当前状态：</b><span style="color:#ff6a00">'+state.guestApply.status+'</span>　<span style="color:#999;font-size:11px">等待药店管理员审核，通过后即成为普通成员</span></div>'+
+        '<div><b>可审批人：</b><span style="color:#2f7de1">门店管理员</span>　<span style="color:#999;font-size:11px">（在管理员视图 → 审核记录中可点击「通过」审批本申请）</span></div>'+
         '</div>';
     }
     g+='</div>';
@@ -557,7 +561,7 @@ document.addEventListener("click",e=>{
     const name=document.getElementById("applyName").value.trim()||"新用户";
     const phone=document.getElementById("applyPhone").value.trim()||"13800000000";
     const now="2026-12-10 "+new Date().toTimeString().slice(0,5);
-    const app={type:"加入药店申请",who:name,phone:phone,time:now,status:"待审批",by:"—",at:"—",note:"申请加入「"+store+"」，等待药店管理员审核"};
+    const app={type:"加入药店申请",who:name,name:name,store:store,phone:phone,time:now,status:"待审批",by:"—",at:"—",approver:"门店管理员",note:"申请加入「"+store+"」，等待药店管理员审核"};
     state.guestApply=app;
     AUDITS.unshift(app);
     closeModal();render();toast("加入申请已提交，等待管理员审核（Demo）");return;
