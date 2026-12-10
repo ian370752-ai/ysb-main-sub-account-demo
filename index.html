@@ -260,6 +260,7 @@ table.perm td.c{text-align:center;color:#888}
           <span class="filter-item"><span class="lab">支付用户：</span><span class="combo mcombo" data-mcombo="payer" style="width:150px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
           <span class="filter-item"><span class="lab">取消用户：</span><span class="combo mcombo" data-mcombo="canceller" style="width:150px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
           <button class="btn-o" data-act="searchOrders">搜索</button>
+          <button class="btn-g" data-act="resetOrders">重置</button>
           <button class="btn-b" data-act="tip">按筛选结果批量下载 ▾</button>
         </div>
         <div id="orderArea"></div>
@@ -724,6 +725,21 @@ document.addEventListener("click",e=>{
   if(act==="resetMember"){
     ["fNick","fName","fPhone"].forEach(id=>{const x=document.querySelector('.combo[data-combo="'+id+'"] input');if(x)x.value="";});
     const s=document.getElementById("fStatus");if(s)s.value="生效中";drawMemberTable();return;
+  }
+  if(act==="resetOrders"){
+    // 文本/组合筛选框
+    ["kw","store"].forEach(id=>{const x=document.querySelector('.combo[data-combo="'+id+'"] input');if(x)x.value="";});
+    ["oType","oScope","oTime","oMore"].forEach(id=>{const x=document.getElementById(id);if(x)x.value="";});
+    ["oFrom","oTo"].forEach(id=>{const x=document.getElementById(id);if(x)x.value="";});
+    // 三类用户筛选
+    state.buyerDraft=[];state.buyers=[];state.payerDraft=[];state.payerApplied=[];state.cancelDraft=[];state.cancelApplied=[];
+    document.querySelectorAll(".mcombo.open").forEach(x=>x.classList.remove("open"));
+    document.querySelectorAll(".mcombo").forEach(c=>{const ms=c.querySelector(".msearch");if(ms)ms.value="";});
+    syncMComboUI();
+    // 订单状态回到全部
+    state.orderStatus="全部订单";
+    document.querySelectorAll("#orderTabs a").forEach(x=>x.classList.toggle("cur",x.dataset.status==="全部订单"));
+    renderOrders();toast("筛选条件已重置");return;
   }
 });
 document.addEventListener("click",e=>{
