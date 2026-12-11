@@ -102,6 +102,12 @@ body{font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-seri
 .order-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .order-btns button{border:1px solid #ddd;background:#fff;color:#555;border-radius:14px;padding:5px 12px;font-size:12px;cursor:pointer}
 .order-btns button.main{border-color:#ff6a00;color:#ff6a00}
+.op-log-m{background:#fafafa;border:1px solid #eee;border-radius:6px;margin-top:10px;padding:8px 10px;font-size:11px;color:#555;line-height:1.7}
+.op-log-m .op-h{font-size:12px;color:#333;font-weight:700;margin-bottom:3px}
+.op-log-m .op-item{display:flex;gap:6px;align-items:flex-start}
+.op-log-m .op-t{color:#999;flex:0 0 auto}
+.op-log-m .op-w{color:#2f7de1}
+.op-more-m{color:#3377bb;font-size:11px;display:inline-block;margin-top:3px;cursor:pointer}
 /* 我的药师帮·个人中心 */
 .me-head{background:linear-gradient(135deg,#ff8a1f,#ff5b00);color:#fff;padding:8px 14px 0}
 .me-top{display:flex;align-items:center;justify-content:space-between;font-size:18px;padding:4px 2px 10px}
@@ -360,7 +366,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
           <div class="gtitle">药店信息</div>
           <div class="group">
             <div class="row">所属药店<span class="v" style="max-width:66%">苍城镇联和村委会卫生站 <span class="arr">›</span></span></div>
-            <div class="row">职务<span class="v" id="pfRole">店员 <span class="arr">›</span></span></div>
+            <div class="row">职务<span class="v" id="pfRole">店员（普通成员） <span class="arr">›</span></span></div>
           </div>
           <div class="gtitle">账号与安全</div>
           <div class="group">
@@ -384,7 +390,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
           <div class="mrow head"><span class="c1">店铺</span><span class="c2">小计</span><span class="c3">已选中/总活动</span></div>
           <div id="merchantRows"></div>
           <div class="adv" id="advBox">
-            <div class="tog" data-act="toggleAdv">▸ 加购用户筛选（管理员可见）</div>
+            <div class="tog" data-act="toggleAdv">▸ 加购用户筛选（店长可见）</div>
             <div class="body">
               <div style="padding:8px 0;color:#999;font-size:12px">可筛选是谁加购的，确定后生效</div>
               <div id="fopts"></div>
@@ -395,7 +401,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
 
       </div>
     </div>
-    <div class="caption">药师帮手机版 Demo · <b>右下角「切换 Demo」</b>可切页面与角色视图；截图三页已 1:1 还原，并加入管理员加购用户筛选。</div>
+    <div class="caption">药师帮手机版 Demo · <b>右下角「切换 Demo」</b>可切页面与角色视图；截图三页已 1:1 还原，并加入店长（管理员）加购用户筛选。</div>
   </div>
 </div>
 
@@ -412,9 +418,9 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
   </div>
   <div class="lab">角色视图</div>
   <div class="seg" id="roleSeg">
-    <button data-role="admin" class="on">管理员</button><button data-role="member">普通用户</button><button data-role="guest">未认证用户</button>
+    <button data-role="admin" class="on">店长（管理员）</button><button data-role="member">店员（普通成员）</button><button data-role="guest">未认证用户</button>
   </div>
-  <div class="note" id="note">管理员视图：可见全店成员购物车与订单，店铺行显示加购人，可用加购用户筛选。</div>
+  <div class="note" id="note">店长（管理员）视图：可见全店成员购物车与订单，店铺行显示加购人，可用加购用户筛选。</div>
 </div>
 <div class="mask" id="mask"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
@@ -430,9 +436,11 @@ const CART=[
 ];
 const ORDERS=[
   {id:'YS2126120863707821',time:'12-08 14:48',st:'整单退款完成',status:'退款/售后',who:'梁颖愉',
-   name:'20盒包邮 太极 阿莫西林胶囊0.25g*50粒',maker:'西南药业股份有限公司',price:'4.44',qty:40,refund:'退款成功',tot:'¥0.00',real:'¥177.60',deliver:'天泰医药旗舰店',img:'💊'},
+   name:'20盒包邮 太极 阿莫西林胶囊0.25g*50粒',maker:'西南药业股份有限公司',price:'4.44',qty:40,refund:'退款成功',tot:'¥0.00',real:'¥177.60',deliver:'天泰医药旗舰店',img:'💊',
+   ops:[{w:'梁颖愉',a:'提交订单',t:'12-08 14:48'},{w:'梁颖愉',a:'完成支付',t:'12-08 14:52'},{w:'张明',a:'确认发货',t:'12-08 16:10'},{w:'梁颖愉',a:'发起售后',t:'12-08 17:20'},{w:'张明',a:'退款完成',t:'12-09 09:30'}]},
   {id:'YS2126120814420822',time:'12-08 14:48',st:'待发货',status:'待发货',who:'张明',
-   name:'太极 阿莫西林胶囊0.25g*50粒',maker:'西南药业股份有限公司',price:'4.75',qty:40,refund:'',tot:'¥190.00',real:'¥190.00',deliver:'药宝康旗舰店',img:'💊'}
+   name:'太极 阿莫西林胶囊0.25g*50粒',maker:'西南药业股份有限公司',price:'4.75',qty:40,refund:'',tot:'¥190.00',real:'¥190.00',deliver:'药宝康旗舰店',img:'💊',
+   ops:[{w:'张明',a:'提交订单',t:'12-08 14:48'},{w:'张明',a:'完成支付',t:'12-08 14:52'},{w:'张明',a:'确认发货',t:'12-08 18:22'}]}
 ];
 const MEMBERS=[
   {nick:'药师20637',name:'陈艳',phone:'19837220637',status:'生效中',time:'2024-03-12'},
@@ -516,7 +524,11 @@ function renderOrders(){
        (o.refund?'<span class="refund-tag">'+o.refund+'</span>':'')+
        '<div style="margin-top:4px"><span class="price">¥'+o.price+'</span><small style="color:#999">/盒</small></div>'+
        '</div></div><div class="order-tot">1种'+o.qty+'件 总计: '+o.tot+'　实付款: <b>'+o.real+'</b></div>'+
-       '<div class="deliver">配送商: '+o.deliver+'</div><div class="order-btns">'+
+       '<div class="deliver">配送商: '+o.deliver+'</div>'+
+       '<div class="op-log-m"><div class="op-h">操作记录</div>'+
+       o.ops.slice(0,3).map(x=>'<div class="op-item"><span class="op-t">'+x.t+'</span><span class="op-w">'+x.w+'</span><span>'+x.a+'</span></div>').join('')+
+       (o.ops.length>3?'<a class="op-more-m" data-act="opLog" data-id="'+o.id+'">查看全部 ›</a>':'')+'</div>'+
+       '<div class="order-btns">'+
        '<button data-act="tip">删除订单</button><button data-act="tip">查看配送</button><button class="main" data-act="tip">再次购买</button></div></div>';
   });
   area.innerHTML=h;
@@ -524,12 +536,12 @@ function renderOrders(){
 function renderMember(){
   const area=document.getElementById('memberArea');if(!area)return;
   const role=state.role;
-  const roleName=role==='admin'?'管理员':role==='member'?'店员':'未认证';
+  const roleName=role==='admin'?'店长（管理员）':role==='member'?'店员（普通成员）':'未认证';
   // 门店信息条
   let h='<div class="mem-meta"><div class="shop">苍城镇联和村委会卫生站</div>'+
     '<div class="meta-line"><span class="role-pill '+(role==='admin'?'admin':role==='member'?'member':'guest')+'">'+roleName+'</span>'+
     '<span>门店成员 '+MEMBERS.filter(m=>m.status==='生效中').length+' 人</span></div>'+
-    '<div class="perm-tip">权限清单：仅展示 2.3.3 成员管理与权限清单中的权限项，未列出的一律不展示、不开放。</div></div>';
+    '<div class="perm-tip">权限清单：仅展示您当前拥有的权限项，未拥有的一律不展示、不开放。</div></div>';
   if(role!=='guest'){
     h+='<div class="mem-tabs">'+
       '<a data-mt="members" class="'+(state.memberTab==='members'?'cur':'')+'">成员列表</a>'+
@@ -541,16 +553,16 @@ function renderMember(){
     h+='<div style="padding:0 10px"><button class="mem-primary" data-act="tip">获取采购权限</button></div>';
   } else if(tab==='perms'){
     const list=role==='admin'?PERMS:PERMS.filter(p=>p[2]!=='否');
-    h+='<div class="perm-tip-m">权限清单（共 '+list.length+' 项）。'+(role==='admin'?'管理员默认拥有全部权限，可委派。':'普通成员仅拥有默认开放的权限，不可分配权限。')+'</div>'+
+    h+='<div class="perm-tip-m">当前身份：'+(role==='admin'?'店长（管理员）':'店员（普通成员）')+'，可见 '+list.length+' 项已拥有权限。'+(role==='admin'?'店长（管理员）默认拥有全部权限，可委派。':'店员（普通成员）仅可查看本人已开放、已拥有的权限，不可查看或管理其他成员权限。')+'</div>'+
       '<div class="mem-list">'+list.map(p=>'<div class="mem-card"><div class="perm-row"><span class="b">'+p[0]+'</span>　'+p[1]+
-        '<div class="d">'+p[5]+'</div><div class="d">普通员工：'+p[2]+'　管理员：'+p[3]+'</div></div></div>').join('')+'</div>';
+        '<div class="d">'+p[5]+'</div><div class="d">店员（普通成员）默认：'+p[2]+'　店长（管理员）默认：'+p[3]+'</div></div></div>').join('')+'</div>';
   } else {
     const list=role==='admin'?MEMBERS:MEMBERS.filter(m=>m.name==='陈艳');
     h+='<div class="mem-list">'+list.map(m=>{
       const off=m.status!=='生效中';
       return '<div class="mem-card"><div class="l1">'+m.name+'<span class="st'+(off?' off':'')+'">'+m.status+'</span></div>'+
         '<div class="l2">账号昵称：'+m.nick+'　手机号：'+m.phone+'　创建：'+m.time+'</div>'+
-        (role==='admin'&&!off?'<div class="ops"><a data-act="tip">修改权限</a><a data-act="tip">转移管理员身份</a><a class="warn" data-act="tip">禁用</a></div>':'')+
+        (role==='admin'&&!off?'<div class="ops"><a data-act="tip">修改权限</a><a data-act="tip">转移店长（管理员）身份</a><a class="warn" data-act="tip">禁用</a></div>':'')+
         '</div>';
     }).join('')+'</div>';
   }
@@ -562,10 +574,10 @@ function render(){
   document.querySelectorAll('#pageSeg button').forEach(b=>b.classList.toggle('on',b.dataset.page===state.page));
   document.querySelectorAll('#roleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.role===state.role));
   document.getElementById('note').innerHTML=state.role==='admin'
-    ?'管理员视图：可见全店成员购物车与订单，店铺行显示加购人，可用加购用户筛选。'
-    :state.role==='member'?'普通用户视图：仅可见本人（梁颖愉）购物车与订单，无加购用户筛选。'
+    ?'店长（管理员）视图：可见全店成员购物车与订单，店铺行显示加购人，可用加购用户筛选。'
+    :state.role==='member'?'店员（普通成员）视图：仅可见本人（梁颖愉）购物车与订单，无加购用户筛选。'
     :'未认证用户视图：尚未加入药店，购物车与订单均为空。';
-  document.getElementById('pfRole').innerHTML=(state.role==='admin'?'管理员':state.role==='member'?'店员':'未认证')+' <span class="arr">›</span>';
+  document.getElementById('pfRole').innerHTML=(state.role==='admin'?'店长（管理员）':state.role==='member'?'店员（普通成员）':'未认证')+' <span class="arr">›</span>';
   // 购物车头部：编辑态显示 分享/完成，常态显示 筛选/编辑
   const cartPage=document.getElementById('page-cart');
   cartPage.classList.toggle('editMode',state.editMode);
@@ -605,6 +617,12 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act;
   if(act==='tip'){toast('Demo 交互占位');return;}
+  if(act==='opLog'){
+    const o=ORDERS.find(x=>x.id===el.dataset.id);if(!o)return;
+    modal('<h3>操作记录</h3><div style="font-size:13px;color:#555;line-height:1.9">订单号：'+o.id+'<br>'+
+      o.ops.map(x=>'<div><span style="color:#999">'+x.t+'</span>　<span style="color:#2f7de1">'+x.w+'</span>　'+x.a+'</div>').join('')+
+      '</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>');return;
+  }
   if(act==='back'){state.page='home';render();return;}
   // 我的药师帮个人中心 → 子页
   if(act==='openProfile'){state.page='profile';render();return;}
