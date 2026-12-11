@@ -111,8 +111,8 @@ table.grid td .amt{font-weight:700;color:#333}
 .pgroup{margin-bottom:10px}
 .pgroup .plab{font-size:13px;color:#999;margin-bottom:5px}
 .seg{display:flex;gap:5px;flex-wrap:wrap}
-.seg button{border:1px solid #ddd;background:#fff;color:#555;border-radius:4px;padding:6px 9px;font-size:13px}
-.seg button.on{background:#fff0e5;border-color:#ff6a00;color:#ff6a00;font-weight:700}
+.seg button,.seg a{border:1px solid #ddd;background:#fff;color:#555;border-radius:4px;padding:6px 9px;font-size:13px;text-decoration:none;display:inline-block}
+.seg button.on,.seg a.on{background:#fff0e5;border-color:#ff6a00;color:#ff6a00;font-weight:700}
 .ntag{background:#ff6a00;color:#fff;border-radius:3px;font-size:11px;padding:0 3px;margin-left:2px}
 .demo-note{background:#f7f7f7;border-radius:4px;padding:8px 10px;color:#777;font-size:13px;line-height:1.6}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:9500;display:none;align-items:center;justify-content:center}
@@ -347,6 +347,10 @@ table.cart .col-op{width:70px;text-align:center}
 <button class="demo-fab" id="demoFab">⚙ 切换 Demo</button>
 <div class="demo-panel" id="demoPanel">
   <h4>Demo 视图切换</h4>
+  <div class="pgroup"><div class="plab">设备版本</div><div class="seg" id="deviceSeg">
+    <a href="index.html" class="on">💻 PC 版</a>
+    <a href="mobile.html">📱 App 手机版</a>
+  </div></div>
   <div class="pgroup"><div class="plab">页面</div><div class="seg" id="pageSeg">
     <button data-page="home" class="on">我的药师帮</button>
     <button data-page="orders">我的订单</button>
