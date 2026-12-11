@@ -255,9 +255,9 @@ body{font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-seri
         <!-- 商家筛选底部弹层（含原管理员加购用户筛选） -->
         <div class="shade" id="shade" data-act="closeSheet"></div>
         <div class="bsheet" id="bsheet">
-          <div class="bhd"><span id="sheetTitle">共2个商家，点击可跳转到购物车中指定商家</span><span class="x" data-act="closeSheet">×</span></div>
-          <div class="bsearch">🔍<input id="merchantQuery" placeholder="搜索商家名" autocomplete="off"></div>
-          <div class="mrow head"><span class="c1">店铺</span><span class="c2">小计/包邮差额</span><span class="c3">已选中/总活动</span></div>
+          <div class="bhd"><span id="sheetTitle">共 2个商家，点击可跳转到购物车中指定商家 ▾</span><span class="x" data-act="closeSheet">×</span></div>
+          <div class="bsearch">🔍<input id="merchantQuery" placeholder="搜索商家店铺名" autocomplete="off"></div>
+          <div class="mrow head"><span class="c1">店铺</span><span class="c2">小计</span><span class="c3">已选中/总活动</span></div>
           <div id="merchantRows"></div>
           <div class="adv" id="advBox">
             <div class="tog" data-act="toggleAdv">▸ 加购用户筛选（管理员可见）</div>
@@ -340,8 +340,7 @@ function renderCart(){
        '<span class="lq" data-act="tip">领券</span></div>'+
        '<div class="store-sub">'+s.badge+'</div>';
     if(s.coupon) h+='<div class="coupon-bar"><b>店铺券</b>'+s.coupon+'<span class="go" data-act="tip">凑单 ›</span></div>';
-    h+='<div class="addinfo"><span class="who">'+s.adds.map(a=>a.w).join('、')+'</span> 于 '+s.adds.map(a=>a.t).join('、')+' 将商品加入了购物车'+
-       (state.role==='admin'?'<a data-act="cartLog" data-s="'+s.id+'">查看加购记录 ›</a>':'')+'</div>'+
+    h+='<div class="addinfo"><span class="who">'+s.adds.map(a=>a.w).join('、')+'</span> 于 '+s.adds.map(a=>a.t).join('、')+' 将商品加入了购物车</div>'+
        '<div class="divider"></div><div class="sum-line">小计: <b>¥'+sub.toFixed(2)+'</b><span class="up" data-act="tip">收起 ⌃</span></div>';
     items.forEach(i=>{
       const ik=s.id+'|'+i.name;
@@ -406,7 +405,7 @@ function renderFilter(){
 }
 function renderSheet(){
   const list=visibleCart();
-  document.getElementById('sheetTitle').textContent='共'+list.length+'个商家，点击可跳转到购物车中指定商家';
+  document.getElementById('sheetTitle').textContent='共 '+list.length+'个商家，点击可跳转到购物车中指定商家 ▾';
   const q=state.merchantQuery.trim();
   const rows=list.filter(({s})=>!q||s.name.includes(q));
   document.getElementById('merchantRows').innerHTML=rows.length?rows.map(({s,items})=>{
