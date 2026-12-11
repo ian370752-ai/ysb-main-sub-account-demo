@@ -108,6 +108,43 @@ body{font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-seri
 .op-log-m .op-t{color:#999;flex:0 0 auto}
 .op-log-m .op-w{color:#2f7de1}
 .op-more-m{color:#3377bb;font-size:11px;display:inline-block;margin-top:3px;cursor:pointer}
+/* 搜索订单页 */
+.os-wrap{background:#f5f6f8;min-height:calc(100vh - 52px)}
+.os-top{background:#fff;padding:10px 14px 12px;border-bottom:1px solid #eee}
+.os-searchbar{display:flex;align-items:center;gap:8px}
+.os-searchbar input{flex:1;height:34px;border:1px solid #e5e5e5;background:#fff;border-radius:17px;padding:0 12px;font-size:13px;outline:0}
+.os-searchbar button{border:0;background:transparent;color:#ff6a00;font-size:14px;font-weight:700;cursor:pointer}
+.os-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.os-chip{background:#fff;border:1px solid #eee;border-radius:4px;text-align:center;padding:9px 4px;font-size:13px;color:#444;cursor:pointer}
+.os-chip.on{background:#fff3e8;border-color:#ffb37a;color:#ff6a00}
+.os-filterbar{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.os-filterbar button{flex:0 0 auto;border:1px solid #ddd;background:#fff;color:#666;border-radius:14px;padding:5px 10px;font-size:12px;cursor:pointer}
+.os-filterbar button b{color:#ff6a00;font-weight:400}
+.os-sec{background:#fff;margin-top:10px;padding:12px 14px}
+.os-sec h4{font-size:14px;color:#333;margin:0 0 4px;font-weight:700}
+.os-row{padding:12px 0;border-bottom:1px solid #f2f2f2;font-size:14px;color:#444;display:flex;align-items:center;gap:8px}
+.os-row:last-child{border-bottom:0}
+.os-row .tag{background:#fff3e8;color:#ff6a00;border:1px solid #ffd0a8;border-radius:9px;padding:1px 7px;font-size:11px;margin-left:auto}
+.os-more{display:block;margin:10px auto 2px;border:1px solid #e5e5e5;background:#fafafa;color:#777;border-radius:14px;padding:5px 18px;font-size:12px;cursor:pointer}
+.os-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:none;align-items:flex-end}
+.os-mask.open{display:flex}
+.os-sheet{width:100%;background:#fff;border-radius:12px 12px 0 0;padding:14px;max-height:75vh;overflow:auto}
+.os-sheet h3{font-size:15px;margin:0 0 10px;text-align:center}
+.os-group{margin-bottom:12px}
+.os-group .os-gt{font-size:13px;color:#333;font-weight:700;margin-bottom:6px}
+.os-users{display:flex;flex-wrap:wrap;gap:8px}
+.os-user{border:1px solid #e5e5e5;background:#fff;border-radius:14px;padding:5px 11px;font-size:12px;color:#666;cursor:pointer}
+.os-user.on{background:#fff0e5;border-color:#ff9a55;color:#ff6a00}
+.os-foot{display:flex;gap:10px;margin-top:14px}
+.os-foot button{flex:1;border:1px solid #ddd;background:#fff;border-radius:18px;padding:8px;font-size:13px;cursor:pointer}
+.os-foot .primary{background:#ff6a00;border-color:#ff6a00;color:#fff}
+.os-sh{position:relative;font-size:15px;font-weight:700;text-align:center;margin-bottom:12px}
+.os-sh a{position:absolute;right:0;top:-3px;font-size:22px;color:#999;cursor:pointer}
+.os-sg{margin:10px 0}
+.os-sgt{font-size:13px;color:#333;font-weight:700;margin-bottom:6px}
+.os-sf{display:flex;gap:10px;margin-top:14px}
+.os-sf button{flex:1;border:1px solid #ddd;background:#fff;border-radius:18px;padding:8px;font-size:13px;cursor:pointer}
+.os-sf button.on{background:#ff6a00;border-color:#ff6a00;color:#fff}
 /* 我的药师帮·个人中心 */
 .me-head{background:linear-gradient(135deg,#ff8a1f,#ff5b00);color:#fff;padding:8px 14px 0}
 .me-top{display:flex;align-items:center;justify-content:space-between;font-size:18px;padding:4px 2px 10px}
@@ -291,8 +328,8 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
         <div class="mpage" id="page-orders">
           <div class="hd">
             <span class="back" data-act="back">‹</span>
-            <div class="search">🔍 搜索订单</div>
-            <div class="right"><a data-act="tip">📋</a><a data-act="tip">▣</a></div>
+            <div class="search" data-act="openOrderSearch">🔍 搜索订单</div>
+            <div class="right"><a data-act="tip">账单</a><a data-act="tip">召回</a></div>
           </div>
           <div class="banner">
             <div class="banner-top"><span class="shop">苍城镇联和村委会卫生站</span><span class="arrow">›</span>
@@ -310,6 +347,54 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
             <a class="cur" data-st="全部">全部</a><a data-st="待付款">待付款</a><a data-st="待发货">待发货<span class="dot">3</span></a><a data-st="待收货">待收货</a><a data-st="待评价">待评价</a><a data-st="退款/售后">退款/售后</a>
           </div>
           <div id="orderArea"></div>
+        </div>
+
+        <!-- 搜索订单 -->
+        <div class="mpage" id="page-orderSearch">
+          <div class="hd">
+            <span class="back" data-act="back">‹</span>
+            <div class="os-searchbar"><input id="osQuery" placeholder="商品名称/商家名称/订单编号" autocomplete="off"><button data-act="osSearch">搜索</button></div>
+          </div>
+          <div class="os-wrap">
+            <div class="os-top">
+              <div class="os-chips">
+                <div class="os-chip" data-act="osChip">有电子发票</div><div class="os-chip" data-act="osChip">需补传证件</div><div class="os-chip" data-act="osChip">含特殊药品</div>
+                <div class="os-chip" data-act="osChip">无电子发票</div><div class="os-chip" data-act="osChip">部分退款</div><div class="os-chip" data-act="osChip">整单退款</div>
+              </div>
+              <div class="os-filterbar">
+                <button data-act="openOrderFilter">下单用户 <b id="osBuyerTxt">全部</b> ▾</button>
+                <button data-act="openOrderFilter">支付用户 <b id="osPayerTxt">全部</b> ▾</button>
+                <button data-act="openOrderFilter">取消用户 <b id="osCancelTxt">全部</b> ▾</button>
+              </div>
+            </div>
+            <div class="os-sec">
+              <h4>选择药店查看订单</h4>
+              <div class="os-row">苍城镇联和村委会卫生站<span class="tag">当前药店</span></div>
+              <div class="os-row">好了诊所</div>
+              <div class="os-row">速道大药房岭南路店</div>
+              <div class="os-row">速道大药房岭南路店</div>
+              <div class="os-row">陈亮诊所</div>
+              <button class="op-more-m" data-act="tip">更多 ⌄</button>
+            </div>
+            <div class="os-sec">
+              <h4>选择最近采购商家</h4>
+              <div class="os-row">帝豪药业旗舰店</div>
+              <div class="os-row">待指定</div>
+              <div class="os-row">采药易旗舰店</div>
+              <div class="os-row">一心药房旗舰店</div>
+              <div class="os-row">药中缘旗舰店</div>
+              <div class="os-row">药小豆旗舰店</div>
+            </div>
+          </div>
+          <div class="os-mask" id="osMask">
+            <div class="os-sheet">
+              <div class="os-sh">订单筛选 <a data-act="closeOrderFilter">×</a></div>
+              <div class="os-sg"><div class="os-sgt">下单用户</div><div class="os-users" id="osBuyerList"></div></div>
+              <div class="os-sg"><div class="os-sgt">支付用户</div><div class="os-users" id="osPayerList"></div></div>
+              <div class="os-sg"><div class="os-sgt">取消用户</div><div class="os-users" id="osCancelList"></div></div>
+              <div class="os-sf"><button data-act="osReset">重置</button><button class="on" data-act="osApply">确定</button></div>
+            </div>
+          </div>
         </div>
 
         <!-- 我的药师帮（个人中心，对齐药师帮 App 我的页） -->
@@ -458,7 +543,8 @@ const PERMS=[
   ['售后权限','下载发票','仅本人订单','全门店','可委派','勾选后，该用户可以对该门店下所有订单下载发票'],
   ['授权管理权限','修改用户权限','否','是','可委派','勾选后，该用户可以对该门店下全部用户修改权限']
 ];
-const state={page:'cart',role:'admin',cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members'};
+const OS_USERS=['梁颖愉','张明','陈艳','李红','刘芳','赵敏'];
+const state={page:'cart',role:'admin',cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]}};
 function isChecked(k){return state.checked[k]!==false;}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',1600);}
 function modal(h){document.getElementById('modal').innerHTML='<button class="x" onclick="closeModal()">×</button>'+h;document.getElementById('mask').classList.add('open');}
@@ -529,7 +615,7 @@ function renderOrders(){
        o.ops.slice(0,3).map(x=>'<div class="op-item"><span class="op-t">'+x.t+'</span><span class="op-w">'+x.w+'</span><span>'+x.a+'</span></div>').join('')+
        (o.ops.length>3?'<a class="op-more-m" data-act="opLog" data-id="'+o.id+'">查看全部 ›</a>':'')+'</div>'+
        '<div class="order-btns">'+
-       '<button data-act="tip">删除订单</button><button data-act="tip">查看配送</button><button class="main" data-act="tip">再次购买</button></div></div>';
+       '<button data-act="opLog" data-id="'+o.id+'">操作记录</button><button data-act="tip">删除订单</button><button data-act="tip">查看配送</button><button class="main" data-act="tip">再次购买</button></div></div>';
   });
   area.innerHTML=h;
 }
@@ -568,6 +654,15 @@ function renderMember(){
   }
   area.innerHTML=h;
 }
+function renderOrderSearch(){
+  const cfg=[['buyer','osBuyerList','osBuyerTxt'],['payer','osPayerList','osPayerTxt'],['canceller','osCancelList','osCancelTxt']];
+  cfg.forEach(([kind,listId,txtId])=>{
+    const list=document.getElementById(listId);if(!list)return;
+    list.innerHTML=OS_USERS.map(u=>'<span class="os-user'+(state.osDraft[kind].includes(u)?' on':'')+'" data-act="osPick" data-kind="'+kind+'" data-user="'+u+'">'+u+'</span>').join('');
+    const applied=state.osApplied[kind],txt=document.getElementById(txtId);
+    if(txt)txt.textContent=applied.length?(applied.length===1?applied[0]:applied.length+'人'):'全部';
+  });
+}
 function render(){
   document.querySelectorAll('.mpage').forEach(p=>p.classList.remove('show'));
   document.getElementById('page-'+state.page).classList.add('show');
@@ -584,7 +679,7 @@ function render(){
   document.getElementById('cartHdRight').innerHTML=state.editMode
     ?'<a data-act="share">分享</a><a class="done" data-act="doneEdit">完成</a>'
     :'<a data-act="filter">筛选</a><a data-act="edit">编辑</a>';
-  renderCart();renderOrders();renderMember();renderFilter();renderSheet();
+  renderCart();renderOrders();renderMember();renderOrderSearch();renderFilter();renderSheet();
 }
 function renderFilter(){
   document.getElementById('fopts').innerHTML=allBuyers().map(w=>
@@ -623,10 +718,27 @@ document.addEventListener('click',e=>{
       o.ops.map(x=>'<div><span style="color:#999">'+x.t+'</span>　<span style="color:#2f7de1">'+x.w+'</span>　'+x.a+'</div>').join('')+
       '</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>');return;
   }
-  if(act==='back'){state.page='home';render();return;}
+  if(act==='back'){state.page=state.page==='orderSearch'?'orders':'home';render();return;}
   // 我的药师帮个人中心 → 子页
   if(act==='openProfile'){state.page='profile';render();return;}
   if(act==='goOrders'){state.page='orders';render();return;}
+  // 我的订单 → 搜索订单页
+  if(act==='openOrderSearch'){state.page='orderSearch';render();return;}
+  if(act==='osSearch'){toast('已按“'+(document.getElementById('osQuery')?.value||'全部')+'”搜索订单（Demo）');return;}
+  if(act==='osChip'){el.classList.toggle('on');return;}
+  if(act==='openOrderFilter'){state.osDraft=Object.fromEntries(Object.entries(state.osApplied).map(([k,v])=>[k,v.slice()]));renderOrderSearch();document.getElementById('osMask').classList.add('open');return;}
+  if(act==='closeOrderFilter'){document.getElementById('osMask').classList.remove('open');return;}
+  if(act==='osPick'){
+    const k=el.dataset.kind,u=el.dataset.user,arr=state.osDraft[k];
+    state.osDraft[k]=arr.includes(u)?arr.filter(x=>x!==u):arr.concat(u);
+    renderOrderSearch();return;
+  }
+  if(act==='osReset'){state.osDraft={buyer:[],payer:[],canceller:[]};state.osApplied={buyer:[],payer:[],canceller:[]};renderOrderSearch();return;}
+  if(act==='osApply'){
+    state.osApplied=Object.fromEntries(Object.entries(state.osDraft).map(([k,v])=>[k,v.slice()]));
+    document.getElementById('osMask').classList.remove('open');renderOrderSearch();
+    toast('订单筛选已应用（Demo）');return;
+  }
   // 进入成员管理（我的药师帮 > 常用工具）
   if(act==='openMember'){state.page='member';state.memberTab='members';render();return;}
   // 编辑态切换
