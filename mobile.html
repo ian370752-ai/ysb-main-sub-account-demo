@@ -629,9 +629,6 @@ function renderOrders(){
        '<div style="margin-top:4px"><span class="price">¥'+o.price+'</span><small style="color:#999">/盒</small></div>'+
        '</div></div><div class="order-tot">1种'+o.qty+'件 总计: '+o.tot+'　实付款: <b>'+o.real+'</b></div>'+
        '<div class="deliver">配送商: '+o.deliver+'</div>'+
-       '<div class="op-log-m"><div class="op-h">操作记录</div>'+
-       o.ops.slice(0,3).map(x=>'<div class="op-item"><span class="op-t">'+x.t+'</span><span class="op-w">'+x.w+'</span><span>'+x.a+'</span></div>').join('')+
-       (o.ops.length>3?'<a class="op-more-m" data-act="opLog" data-id="'+o.id+'">查看全部 ›</a>':'')+'</div>'+
        '<div class="order-btns">'+
        '<button data-act="opLog" data-id="'+o.id+'">操作记录</button><button data-act="tip">删除订单</button><button data-act="tip">查看配送</button><button class="main" data-act="tip">再次购买</button></div></div>';
   });
