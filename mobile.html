@@ -291,8 +291,8 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
 .empty{text-align:center;color:#aaa;padding:70px 20px;font-size:13px}
 .empty .ic{font-size:46px;margin-bottom:10px}
 /* Demo 控制 */
-.demofab{position:fixed;right:18px;bottom:18px;z-index:200;border:0;background:#ff6a00;color:#fff;border-radius:22px;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(255,106,0,.4);cursor:pointer}
-.demopanel{position:fixed;right:18px;bottom:66px;width:268px;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 10px 36px rgba(0,0,0,.2);z-index:201;padding:14px;display:none}
+.demofab{position:fixed;left:18px;bottom:18px;touch-action:none;cursor:grab;z-index:200;border:0;background:#ff6a00;color:#fff;border-radius:22px;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(255,106,0,.4);cursor:pointer}
+.demopanel{position:fixed;left:18px;bottom:66px;width:268px;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 10px 36px rgba(0,0,0,.2);z-index:201;padding:14px;display:none}
 .demopanel.open{display:block}
 .demopanel h4{margin:0 0 10px;font-size:15px}
 .demopanel .lab{font-size:12px;color:#999;margin:8px 0 5px}
@@ -504,7 +504,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
 
       </div>
     </div>
-    <div class="caption">药师帮手机版 Demo · <b>右下角「切换 Demo」</b>可切页面与角色视图；截图三页已 1:1 还原，并加入店长加购用户筛选。</div>
+    <div class="caption">药师帮手机版 Demo · <b>左下角「切换 Demo」</b>可切页面与角色视图；截图三页已 1:1 还原，并加入店长加购用户筛选。</div>
   </div>
 </div>
 
@@ -748,7 +748,49 @@ function renderSheet(){
       '<span class="c3">'+sel+'/'+items.length+'</span></div>';
   }).join(''):'<div style="color:#999;text-align:center;padding:24px 0;font-size:13px">没有匹配的商家</div>';
 }
-document.getElementById('demoFab').onclick=()=>document.getElementById('demoPanel').classList.toggle('open');
+(function(){
+  const fab=document.getElementById('demoFab'),panel=document.getElementById('demoPanel');
+  if(!fab||!panel)return;
+  let dragging=false,moved=false,sx=0,sy=0,ox=0,oy=0;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function place(){
+    const r=fab.getBoundingClientRect(),w=panel.offsetWidth||280,h=panel.offsetHeight||300;
+    let left=clamp(r.left,8,window.innerWidth-w-8);
+    let top=r.top-h-10;
+    if(top<8)top=r.bottom+10;
+    top=clamp(top,8,window.innerHeight-h-8);
+    panel.style.left=left+'px';panel.style.top=top+'px';
+    panel.style.right='auto';panel.style.bottom='auto';
+  }
+  function start(x,y){
+    dragging=true;moved=false;sx=x;sy=y;
+    const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;
+    fab.style.left=r.left+'px';fab.style.top=r.top+'px';
+    fab.style.right='auto';fab.style.bottom='auto';
+    fab.style.cursor='grabbing';
+  }
+  function move(x,y){
+    if(!dragging)return;
+    const dx=x-sx,dy=y-sy,r=fab.getBoundingClientRect();
+    if(Math.abs(dx)>3||Math.abs(dy)>3)moved=true;
+    fab.style.left=clamp(ox+dx,4,window.innerWidth-r.width-4)+'px';
+    fab.style.top=clamp(oy+dy,4,window.innerHeight-r.height-4)+'px';
+    if(panel.classList.contains('open'))place();
+  }
+  function end(){if(!dragging)return;dragging=false;fab.style.cursor='grab';}
+  fab.addEventListener('mousedown',e=>{start(e.clientX,e.clientY);});
+  window.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
+  window.addEventListener('mouseup',end);
+  fab.addEventListener('touchstart',e=>{const t=e.touches[0];start(t.clientX,t.clientY);},{passive:true});
+  window.addEventListener('touchmove',e=>{if(!dragging)return;const t=e.touches[0];move(t.clientX,t.clientY);e.preventDefault();},{passive:false});
+  window.addEventListener('touchend',end);
+  fab.addEventListener('click',()=>{
+    if(moved){moved=false;return;}
+    panel.classList.toggle('open');
+    if(panel.classList.contains('open'))place();
+  });
+  window.addEventListener('resize',()=>{if(panel.classList.contains('open'))place();});
+})();
 document.getElementById('pageSeg').onclick=e=>{const b=e.target.closest('button[data-page]');if(!b)return;state.page=b.dataset.page;render();};
 document.getElementById('roleSeg').onclick=e=>{const b=e.target.closest('button[data-role]');if(!b)return;state.role=b.dataset.role;state.cartApplied=[];state.cartDraft=[];render();};
 document.getElementById('orderTabs').onclick=e=>{const a=e.target.closest('a[data-st]');if(!a)return;state.orderStatus=a.dataset.st;document.querySelectorAll('#orderTabs a').forEach(x=>x.classList.toggle('cur',x===a));renderOrders();};
