@@ -230,6 +230,10 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
 /* 成员管理：门店条 / 筛选器 / 权限卡 */
 .mem-shop{display:flex;align-items:center;gap:10px}
 .mem-shop .switch{margin-left:auto;color:#ff6a00;font-size:12px;cursor:pointer;white-space:nowrap}
+.mem-shop .shop,.me-store{cursor:pointer}
+.shop-opt{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #eee;border-radius:8px;margin-top:8px;font-size:13px;color:#444;cursor:pointer}
+.shop-opt.cur{border-color:#ff6a00;background:#fff7f0;color:#ff6a00}
+.shop-opt .ok{margin-left:auto;color:#ff6a00;font-size:12px}
 .mem-meta .role-line{display:flex;align-items:center;gap:12px;margin-top:8px}
 .mem-meta .role-line .cert{margin-left:auto;color:#2f7de1;font-size:12px;cursor:pointer;white-space:nowrap}
 .mem-filter{background:#fff;margin:10px 10px 0;border-radius:10px;padding:12px}
@@ -350,7 +354,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
             <div class="right"><a data-act="tip">账单</a><a data-act="tip">召回</a></div>
           </div>
           <div class="banner">
-            <div class="banner-top"><span class="shop">苍城镇联和村委会卫生站</span><span class="arrow">›</span>
+            <div class="banner-top"><span class="shop" data-shop-name data-act="switchShop">苍城镇联和村委会卫生站</span><span class="arrow">›</span>
               <span class="mini-btn two">发票</span><span class="mini-btn">资质</span></div>
             <div class="purchase"><span class="q">?</span>本月已采购1种药品 <span style="margin-left:auto;color:#ff6a00;cursor:pointer" data-act="tip">①</span></div>
           </div>
@@ -387,11 +391,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
             </div>
             <div class="os-sec">
               <h4>选择药店查看订单</h4>
-              <div class="os-row">苍城镇联和村委会卫生站<span class="tag">当前药店</span></div>
-              <div class="os-row">好了诊所</div>
-              <div class="os-row">速道大药房岭南路店</div>
-              <div class="os-row">速道大药房岭南路店</div>
-              <div class="os-row">陈亮诊所</div>
+              <div id="osShopList"></div>
               <button class="op-more-m" data-act="tip">更多 ⌄</button>
             </div>
             <div class="os-sec">
@@ -419,7 +419,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
         <div class="mpage" id="page-home">
           <div class="me-head">
             <div class="me-top"><span class="back" data-act="back">‹</span><span class="icons">🎧 ⚙ 🔔</span></div>
-            <div class="me-user"><span class="me-avatar">🧑‍⚕️</span><div class="me-uinfo"><div class="me-name">药师60221 <span class="me-real">实名</span></div><div class="me-store">苍城镇联和村委会卫生站 ⇄</div></div><span class="me-edit" data-act="openProfile">✎</span></div>
+            <div class="me-user"><span class="me-avatar">🧑‍⚕️</span><div class="me-uinfo"><div class="me-name">药师60221 <span class="me-real">实名</span></div><div class="me-store" data-act="switchShop"><span data-shop-name>苍城镇联和村委会卫生站</span> ⇄</div></div><span class="me-edit" data-act="openProfile">✎</span></div>
             <div class="me-quick">
               <div><span class="ic q1">🎫</span>优惠券</div><div><span class="ic q2">💰</span>我的财富</div>
               <div><span class="ic c1">📜</span>我的资质</div><div><span class="ic c2">📍</span>收货地址</div><div><span class="ic c3">🧾</span>开票信息</div>
@@ -468,7 +468,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
           </div>
           <div class="gtitle">药店信息</div>
           <div class="group">
-            <div class="row">所属药店<span class="v" style="max-width:66%">苍城镇联和村委会卫生站 <span class="arr">›</span></span></div>
+            <div class="row" data-act="switchShop">所属药店<span class="v" style="max-width:66%"><span data-shop-name>苍城镇联和村委会卫生站</span> <span class="arr">›</span></span></div>
             <div class="row">职务<span class="v" id="pfRole">店员 <span class="arr">›</span></span></div>
           </div>
           <div class="gtitle">账号与安全</div>
@@ -577,7 +577,28 @@ const PERMS=[
   ['授权管理权限','修改用户权限','否','是','可委派','勾选后，该用户可以对该门店下全部用户修改权限']
 ];
 const OS_USERS=['梁颖愉','张明','陈艳','李红','刘芳','赵敏'];
-const state={page:'cart',role:'admin',cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]}};
+const SHOPS=[
+  {name:'苍城镇联和村委会卫生站',members:MEMBERS},
+  {name:'好了诊所',members:[
+    {nick:'ys_sun',name:'孙丽',phone:'13802223344',status:'生效中',time:'2024-08-16'},
+    {nick:'药师77821',name:'周敏',phone:'13602228877',status:'生效中',time:'2025-02-10'},
+    {nick:'ys_he',name:'何军',phone:'13903334455',status:'已移除',time:'2023-12-01'}]},
+  {name:'速道大药房岭南路店',members:[
+    {nick:'药师66012',name:'吴静',phone:'13702229911',status:'生效中',time:'2024-11-05'},
+    {nick:'ys_xu',name:'徐强',phone:'13502224466',status:'生效中',time:'2025-03-18'},
+    {nick:'药师11209',name:'郑娟',phone:'18802227733',status:'生效中',time:'2025-07-22'}]},
+  {name:'陈亮诊所',members:[
+    {nick:'ys_chenliang',name:'陈亮',phone:'13902228866',status:'生效中',time:'2024-06-28'},
+    {nick:'药师44120',name:'林婷',phone:'13602221199',status:'生效中',time:'2025-04-09'}]},
+  {name:'广州分店',members:[
+    {nick:'ys_guangzhou',name:'黄志',phone:'13802219955',status:'生效中',time:'2024-01-15'},
+    {nick:'药师90331',name:'罗雪',phone:'13702213388',status:'生效中',time:'2025-05-06'}]},
+  {name:'深圳分店',members:[
+    {nick:'ys_shenzhen',name:'谢鹏',phone:'13502217722',status:'生效中',time:'2024-09-30'},
+    {nick:'药师22018',name:'唐玲',phone:'18802216644',status:'已移除',time:'2023-10-12'}]}
+];
+function curShop(){return SHOPS[state.shop]||SHOPS[0];}
+const state={shop:0,page:'cart',role:'admin',cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]}};
 function isChecked(k){return state.checked[k]!==false;}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',1600);}
 function modal(h){document.getElementById('modal').innerHTML='<button class="x" onclick="closeModal()">×</button>'+h;document.getElementById('mask').classList.add('open');}
@@ -656,9 +677,9 @@ function renderMember(){
   const roleCls=role==='admin'?'admin':role==='member'?'member':'guest';
   // 顶部：当前门店 + 切换门店 + 自己的角色 + 店长认证入口
   let h='<div class="mem-meta">'+
-    '<div class="mem-shop"><div class="shop">苍城镇联和村委会卫生站</div><a class="switch" data-act="switchShop">切换门店 ›</a></div>'+
+    '<div class="mem-shop"><div class="shop" data-shop-name data-act="switchShop">'+curShop().name+'</div><a class="switch" data-act="switchShop">切换门店 ›</a></div>'+
     '<div class="role-line"><span class="role-pill '+roleCls+'">'+roleName+'</span>'+
-    '<span>门店成员 '+MEMBERS.filter(m=>m.status==='生效中').length+' 人</span>'+
+    '<span>门店成员 '+curShop().members.filter(m=>m.status==='生效中').length+' 人</span>'+
     (role==='admin'?'':'<a class="cert" data-act="certShop">店长认证 ›</a>')+'</div></div>';
   if(role==='guest'){
     h+='<div class="mem-empty"><div class="ic">🔒</div>您尚未加入药店，暂无成员管理权限。<br><span style="font-size:12px;color:#999">获得药店的采购权限后，即自动加入药店并拥有对应权限。</span></div>';
@@ -689,7 +710,7 @@ function renderMember(){
     '<div class="mf-row"><label>状态</label><select id="mfStatus">'+
       ['生效中','已移除','全部'].map(x=>'<option'+(f.status===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
     '<div class="mf-btns"><button data-act="mfReset">重置</button><button class="ok" data-act="mfSearch">搜索</button></div></div>';
-  const list=MEMBERS.filter(m=>
+  const list=curShop().members.filter(m=>
     (!f.nick||m.nick.includes(f.nick))&&
     (!f.name||m.name.includes(f.name))&&
     (!f.phone||m.phone.includes(f.phone))&&
@@ -704,6 +725,8 @@ function renderMember(){
   area.innerHTML=h;
 }
 function renderOrderSearch(){
+  const shopList=document.getElementById('osShopList');
+  if(shopList)shopList.innerHTML=SHOPS.map((sp,i)=>'<div class="os-row'+(i===state.shop?' cur':'')+'" data-act="pickShop" data-i="'+i+'">'+sp.name+(i===state.shop?'<span class="tag">当前药店</span>':'')+'</div>').join('');
   const cfg=[['buyer','osBuyerList','osBuyerTxt'],['payer','osPayerList','osPayerTxt'],['canceller','osCancelList','osCancelTxt']];
   cfg.forEach(([kind,listId,txtId])=>{
     const list=document.getElementById(listId);if(!list)return;
@@ -711,6 +734,10 @@ function renderOrderSearch(){
     const applied=state.osApplied[kind],txt=document.getElementById(txtId);
     if(txt)txt.textContent=applied.length?(applied.length===1?applied[0]:applied.length+'人'):'全部';
   });
+}
+function renderShopNames(){
+  const name=curShop().name;
+  document.querySelectorAll('[data-shop-name]').forEach(el=>{el.textContent=name;});
 }
 function render(){
   document.querySelectorAll('.mpage').forEach(p=>p.classList.remove('show'));
@@ -729,6 +756,7 @@ function render(){
     ?'<a data-act="share">分享</a><a class="done" data-act="doneEdit">完成</a>'
     :'<a data-act="filter">筛选</a><a data-act="edit">编辑</a>';
   renderCart();renderOrders();renderMember();renderOrderSearch();renderFilter();renderSheet();
+  renderShopNames();
 }
 function renderFilter(){
   document.getElementById('fopts').innerHTML=allBuyers().map(w=>
@@ -803,7 +831,16 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act;
   if(act==='tip'){toast('Demo 交互占位');return;}
-  if(act==='switchShop'){modal('<h3>切换门店</h3><div style="line-height:2;color:#555">当前门店：苍城镇联和村委会卫生站<br>其他门店：广州分店、深圳分店（Demo 占位）</div><div class="foot"><button onclick="closeModal()">关闭</button></div>');return;}
+  if(act==='switchShop'){
+    modal('<h3>切换门店</h3><div style="font-size:12px;color:#999;margin-bottom:4px">当前门店：'+curShop().name+'</div>'+
+      SHOPS.map((sp,i)=>'<div class="shop-opt'+(i===state.shop?' cur':'')+'" data-act="pickShop" data-i="'+i+'">'+sp.name+(i===state.shop?'<span class="ok">当前</span>':'')+'</div>').join('')+
+      '<div class="foot"><button onclick="closeModal()">关闭</button></div>');return;
+  }
+  if(act==='pickShop'){
+    const i=Number(el.dataset.i);
+    if(!isNaN(i)&&SHOPS[i]){state.shop=i;closeModal();render();toast('已切换至'+SHOPS[i].name);}
+    return;
+  }
   if(act==='certShop'){modal('<h3>店长认证</h3><div style="line-height:2;color:#555">申请成为本店店长需完成个人实名认证与药店认证；一个门店仅能设置一名店长。认证通过后自动获得店长默认权限。</div><div class="foot"><button onclick="closeModal()">关闭</button></div>');return;}
   if(act==='mfSearch'){
     state.memFilter={
