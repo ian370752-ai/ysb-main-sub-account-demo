@@ -6,8 +6,9 @@
 <title>药师帮 · 手机版 Demo</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit}
 html,body{margin:0;padding:0}
-body{font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-serif;color:#333;background:#e9edf2;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px 60px}
+body{font:14px/1.5 "Microsoft YaHei","微软雅黑","PingFang SC",-apple-system,Arial,sans-serif;color:#333;background:#e9edf2;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px 60px}
 .stage{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
 .phone{width:390px;height:844px;background:#f5f5f5;border-radius:36px;border:9px solid #222;box-shadow:0 18px 50px rgba(0,0,0,.28);position:relative;overflow:hidden;flex:0 0 auto}
 .phone:before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:150px;height:24px;background:#222;border-radius:0 0 14px 14px;z-index:90}
@@ -226,6 +227,23 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
 .perm-row:last-child{border-bottom:0}
 .perm-row .b{color:#ff6a00;font-size:11px;margin-right:6px}
 .perm-row .d{color:#999;font-size:11px;margin-top:2px}
+/* 成员管理：门店条 / 筛选器 / 权限卡 */
+.mem-shop{display:flex;align-items:center;gap:10px}
+.mem-shop .switch{margin-left:auto;color:#ff6a00;font-size:12px;cursor:pointer;white-space:nowrap}
+.mem-meta .role-line{display:flex;align-items:center;gap:12px;margin-top:8px}
+.mem-meta .role-line .cert{margin-left:auto;color:#2f7de1;font-size:12px;cursor:pointer;white-space:nowrap}
+.mem-filter{background:#fff;margin:10px 10px 0;border-radius:10px;padding:12px}
+.mf-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mf-row label{width:64px;flex:0 0 64px;color:#666;font-size:12px}
+.mf-row input,.mf-row select{flex:1;min-width:0;height:32px;border:1px solid #e5e5e5;border-radius:4px;padding:0 8px;font-size:12px;color:#333;background:#fff;outline:0}
+.mf-btns{display:flex;gap:10px;margin-top:10px}
+.mf-btns button{flex:1;border:1px solid #ddd;background:#fff;color:#666;border-radius:16px;padding:7px;font-size:13px;cursor:pointer}
+.mf-btns button.ok{border:0;background:#ff6a00;color:#fff}
+.mem-card .l1 .nick{font-size:12px;color:#888;font-weight:400;margin-left:4px}
+.perm-card .pc-l1{font-size:14px;color:#222;font-weight:600}
+.perm-card .pc-l1 .b{color:#ff6a00;font-weight:700;margin-right:6px}
+.perm-card .pc-l2{color:#666;font-size:12px;line-height:1.6;margin-top:6px}
+.perm-card .pc-l3,.perm-card .pc-l4{color:#888;font-size:12px;margin-top:4px}
 .audit-row{padding:9px 0;border-bottom:1px solid #f2f2f2;font-size:12px;color:#444;line-height:1.6}
 .audit-row:last-child{border-bottom:0}
 .audit-row .tag{font-size:10px;border-radius:6px;padding:1px 6px;margin-left:6px}
@@ -451,7 +469,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
           <div class="gtitle">药店信息</div>
           <div class="group">
             <div class="row">所属药店<span class="v" style="max-width:66%">苍城镇联和村委会卫生站 <span class="arr">›</span></span></div>
-            <div class="row">职务<span class="v" id="pfRole">店员（普通成员） <span class="arr">›</span></span></div>
+            <div class="row">职务<span class="v" id="pfRole">店员 <span class="arr">›</span></span></div>
           </div>
           <div class="gtitle">账号与安全</div>
           <div class="group">
@@ -467,7 +485,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
           <div id="memberArea"></div>
         </div>
 
-        <!-- 商家筛选底部弹层（含原管理员加购用户筛选） -->
+        <!-- 商家筛选底部弹层（含原店长加购用户筛选） -->
         <div class="shade" id="shade" data-act="closeSheet"></div>
         <div class="bsheet" id="bsheet">
           <div class="bhd"><span id="sheetTitle">共 2个商家，点击可跳转到购物车中指定商家 ▾</span><span class="x" data-act="closeSheet">×</span></div>
@@ -486,7 +504,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
 
       </div>
     </div>
-    <div class="caption">药师帮手机版 Demo · <b>右下角「切换 Demo」</b>可切页面与角色视图；截图三页已 1:1 还原，并加入店长（管理员）加购用户筛选。</div>
+    <div class="caption">药师帮手机版 Demo · <b>右下角「切换 Demo」</b>可切页面与角色视图；截图三页已 1:1 还原，并加入店长加购用户筛选。</div>
   </div>
 </div>
 
@@ -503,9 +521,9 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
   </div>
   <div class="lab">角色视图</div>
   <div class="seg" id="roleSeg">
-    <button data-role="admin" class="on">店长（管理员）</button><button data-role="member">店员（普通成员）</button><button data-role="guest">未认证用户</button>
+    <button data-role="admin" class="on">店长</button><button data-role="member">店员</button><button data-role="guest">未认证用户</button>
   </div>
-  <div class="note" id="note">店长（管理员）视图：可见全店成员购物车与订单，店铺行显示加购人，可用加购用户筛选。</div>
+  <div class="note" id="note">店长视图：可见全店成员购物车与订单，店铺行显示加购人，可用加购用户筛选。</div>
 </div>
 <div class="mask" id="mask"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
@@ -544,7 +562,7 @@ const PERMS=[
   ['授权管理权限','修改用户权限','否','是','可委派','勾选后，该用户可以对该门店下全部用户修改权限']
 ];
 const OS_USERS=['梁颖愉','张明','陈艳','李红','刘芳','赵敏'];
-const state={page:'cart',role:'admin',cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]}};
+const state={page:'cart',role:'admin',cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]}};
 function isChecked(k){return state.checked[k]!==false;}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',1600);}
 function modal(h){document.getElementById('modal').innerHTML='<button class="x" onclick="closeModal()">×</button>'+h;document.getElementById('mask').classList.add('open');}
@@ -622,36 +640,55 @@ function renderOrders(){
 function renderMember(){
   const area=document.getElementById('memberArea');if(!area)return;
   const role=state.role;
-  const roleName=role==='admin'?'店长（管理员）':role==='member'?'店员（普通成员）':'未认证';
-  // 门店信息条
-  let h='<div class="mem-meta"><div class="shop">苍城镇联和村委会卫生站</div>'+
-    '<div class="meta-line"><span class="role-pill '+(role==='admin'?'admin':role==='member'?'member':'guest')+'">'+roleName+'</span>'+
-    '<span>门店成员 '+MEMBERS.filter(m=>m.status==='生效中').length+' 人</span></div>'+
-    '<div class="perm-tip">权限清单：仅展示您当前拥有的权限项，未拥有的一律不展示、不开放。</div></div>';
-  if(role!=='guest'){
+  const roleName=role==='admin'?'店长':role==='member'?'店员':'未认证';
+  const roleCls=role==='admin'?'admin':role==='member'?'member':'guest';
+  // 顶部：当前门店 + 切换门店 + 自己的角色 + 店长认证入口
+  let h='<div class="mem-meta">'+
+    '<div class="mem-shop"><div class="shop">苍城镇联和村委会卫生站</div><a class="switch" data-act="switchShop">切换门店 ›</a></div>'+
+    '<div class="role-line"><span class="role-pill '+roleCls+'">'+roleName+'</span>'+
+    '<span>门店成员 '+MEMBERS.filter(m=>m.status==='生效中').length+' 人</span>'+
+    (role==='admin'?'':'<a class="cert" data-act="certShop">店长认证 ›</a>')+'</div></div>';
+  if(role==='guest'){
+    h+='<div class="mem-empty"><div class="ic">🔒</div>您尚未加入药店，暂无成员管理权限。<br><span style="font-size:12px;color:#999">获得药店的采购权限后，即自动加入药店并拥有对应权限。</span></div>';
+    area.innerHTML=h;return;
+  }
+  // 店长视图：两个 tab；店员视图：仅展示自己的权限
+  if(role==='admin'){
     h+='<div class="mem-tabs">'+
       '<a data-mt="members" class="'+(state.memberTab==='members'?'cur':'')+'">成员列表</a>'+
       '<a data-mt="perms" class="'+(state.memberTab==='perms'?'cur':'')+'">我的权限</a></div>';
   }
-  const tab=state.memberTab;
-  if(role==='guest'){
-    h+='<div class="mem-empty"><div class="ic">🔒</div>您尚未加入药店，暂无成员管理权限。<br><span style="font-size:12px;color:#999">获得药店的采购权限后，即自动加入药店并拥有对应权限。</span></div>';
-    h+='<div style="padding:0 10px"><button class="mem-primary" data-act="tip">获取采购权限</button></div>';
-  } else if(tab==='perms'){
+  if(state.memberTab==='perms'||role==='member'){
     const list=role==='admin'?PERMS:PERMS.filter(p=>p[2]!=='否');
-    h+='<div class="perm-tip-m">当前身份：'+(role==='admin'?'店长（管理员）':'店员（普通成员）')+'，可见 '+list.length+' 项已拥有权限。'+(role==='admin'?'店长（管理员）默认拥有全部权限，可委派。':'店员（普通成员）仅可查看本人已开放、已拥有的权限，不可查看或管理其他成员权限。')+'</div>'+
-      '<div class="mem-list">'+list.map(p=>'<div class="mem-card"><div class="perm-row"><span class="b">'+p[0]+'</span>　'+p[1]+
-        '<div class="d">'+p[5]+'</div><div class="d">店员（普通成员）默认：'+p[2]+'　店长（管理员）默认：'+p[3]+'</div></div></div>').join('')+'</div>';
-  } else {
-    const list=role==='admin'?MEMBERS:MEMBERS.filter(m=>m.name==='陈艳');
-    h+='<div class="mem-list">'+list.map(m=>{
-      const off=m.status!=='生效中';
-      return '<div class="mem-card"><div class="l1">'+m.name+'<span class="st'+(off?' off':'')+'">'+m.status+'</span></div>'+
-        '<div class="l2">账号昵称：'+m.nick+'　手机号：'+m.phone+'　创建：'+m.time+'</div>'+
-        (role==='admin'&&!off?'<div class="ops"><a data-act="tip">修改权限</a><a data-act="tip">转移店长（管理员）身份</a><a class="warn" data-act="tip">禁用</a></div>':'')+
-        '</div>';
-    }).join('')+'</div>';
+    h+='<div class="perm-tip-m">权限说明：可分配的权限及店员、店长默认权限如下。</div>'+
+      '<div class="mem-list">'+list.map(p=>'<div class="mem-card perm-card">'+
+        '<div class="pc-l1"><span class="b">'+p[0]+'</span>'+p[1]+'</div>'+
+        '<div class="pc-l2">'+p[5]+'</div>'+
+        '<div class="pc-l3">店员：'+p[2]+'</div>'+
+        '<div class="pc-l4">店长默认：'+p[3]+'</div></div>').join('')+'</div>';
+    area.innerHTML=h;return;
   }
+  // 成员列表（店长视图）：筛选器，默认状态=生效中
+  const f=state.memFilter;
+  h+='<div class="mem-filter">'+
+    '<div class="mf-row"><label>账号昵称</label><input id="mfNick" placeholder="请输入账号昵称" value="'+f.nick+'"></div>'+
+    '<div class="mf-row"><label>姓名</label><input id="mfName" placeholder="请输入姓名" value="'+f.name+'"></div>'+
+    '<div class="mf-row"><label>手机号</label><input id="mfPhone" placeholder="请输入手机号" value="'+f.phone+'"></div>'+
+    '<div class="mf-row"><label>状态</label><select id="mfStatus">'+
+      ['生效中','已移除','全部'].map(x=>'<option'+(f.status===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+    '<div class="mf-btns"><button data-act="mfReset">重置</button><button class="ok" data-act="mfSearch">搜索</button></div></div>';
+  const list=MEMBERS.filter(m=>
+    (!f.nick||m.nick.includes(f.nick))&&
+    (!f.name||m.name.includes(f.name))&&
+    (!f.phone||m.phone.includes(f.phone))&&
+    (f.status==='全部'||m.status===f.status));
+  h+='<div class="mem-list">'+(list.length?list.map(m=>{
+    const off=m.status!=='生效中';
+    return '<div class="mem-card"><div class="l1">'+m.name+'<span class="nick">'+m.nick+'</span><span class="st'+(off?' off':'')+'">'+m.status+'</span></div>'+
+      '<div class="l2">手机号：'+m.phone+'　创建时间：'+m.time+'</div>'+
+      (off?'':'<div class="ops"><a data-act="tip">权限管理</a><a data-act="tip">转移店长身份</a><a class="warn" data-act="tip">禁用</a></div>')+
+      '</div>';
+  }).join(''):'<div class="mem-empty">没有符合条件的成员</div>')+'</div>';
   area.innerHTML=h;
 }
 function renderOrderSearch(){
@@ -669,10 +706,10 @@ function render(){
   document.querySelectorAll('#pageSeg button').forEach(b=>b.classList.toggle('on',b.dataset.page===state.page));
   document.querySelectorAll('#roleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.role===state.role));
   document.getElementById('note').innerHTML=state.role==='admin'
-    ?'店长（管理员）视图：可见全店成员购物车与订单，店铺行显示加购人，可用加购用户筛选。'
-    :state.role==='member'?'店员（普通成员）视图：仅可见本人（梁颖愉）购物车与订单，无加购用户筛选。'
+    ?'店长视图：可见全店成员购物车与订单，店铺行显示加购人，可用加购用户筛选。'
+    :state.role==='member'?'店员视图：仅可见本人（梁颖愉）购物车与订单，无加购用户筛选。'
     :'未认证用户视图：尚未加入药店，购物车与订单均为空。';
-  document.getElementById('pfRole').innerHTML=(state.role==='admin'?'店长（管理员）':state.role==='member'?'店员（普通成员）':'未认证')+' <span class="arr">›</span>';
+  document.getElementById('pfRole').innerHTML=(state.role==='admin'?'店长':state.role==='member'?'店员':'未认证')+' <span class="arr">›</span>';
   // 购物车头部：编辑态显示 分享/完成，常态显示 筛选/编辑
   const cartPage=document.getElementById('page-cart');
   cartPage.classList.toggle('editMode',state.editMode);
@@ -712,6 +749,17 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act;
   if(act==='tip'){toast('Demo 交互占位');return;}
+  if(act==='switchShop'){modal('<h3>切换门店</h3><div style="line-height:2;color:#555">当前门店：苍城镇联和村委会卫生站<br>其他门店：广州分店、深圳分店（Demo 占位）</div><div class="foot"><button onclick="closeModal()">关闭</button></div>');return;}
+  if(act==='certShop'){modal('<h3>店长认证</h3><div style="line-height:2;color:#555">申请成为本店店长需完成个人实名认证与药店认证；一个门店仅能设置一名店长。认证通过后自动获得店长默认权限。</div><div class="foot"><button onclick="closeModal()">关闭</button></div>');return;}
+  if(act==='mfSearch'){
+    state.memFilter={
+      nick:(document.getElementById('mfNick')?.value||'').trim(),
+      name:(document.getElementById('mfName')?.value||'').trim(),
+      phone:(document.getElementById('mfPhone')?.value||'').trim(),
+      status:document.getElementById('mfStatus')?.value||'生效中'};
+    renderMember();return;
+  }
+  if(act==='mfReset'){state.memFilter={nick:'',name:'',phone:'',status:'生效中'};renderMember();return;}
   if(act==='opLog'){
     const o=ORDERS.find(x=>x.id===el.dataset.id);if(!o)return;
     modal('<h3>操作记录</h3><div style="font-size:13px;color:#555;line-height:1.9">订单号：'+o.id+'<br>'+
