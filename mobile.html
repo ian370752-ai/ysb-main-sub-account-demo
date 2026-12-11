@@ -102,6 +102,34 @@ body{font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-seri
 .order-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .order-btns button{border:1px solid #ddd;background:#fff;color:#555;border-radius:14px;padding:5px 12px;font-size:12px;cursor:pointer}
 .order-btns button.main{border-color:#ff6a00;color:#ff6a00}
+/* 我的药师帮·个人中心 */
+.me-head{background:linear-gradient(135deg,#ff8a1f,#ff5b00);color:#fff;padding:8px 14px 0}
+.me-top{display:flex;align-items:center;justify-content:space-between;font-size:18px;padding:4px 2px 10px}
+.me-top .back{font-size:24px;cursor:pointer}
+.me-top .icons{letter-spacing:6px;font-size:15px}
+.me-user{display:flex;align-items:center;gap:11px;padding:6px 2px 18px}
+.me-avatar{width:58px;height:58px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:0 0 58px}
+.me-uinfo{flex:1;min-width:0}
+.me-name{font-size:18px;font-weight:700;display:flex;align-items:center;gap:7px}
+.me-real{background:rgba(255,255,255,.28);border-radius:3px;padding:1px 5px;font-size:10px;font-weight:400}
+.me-store{font-size:12px;color:rgba(255,255,255,.92);margin-top:5px}
+.me-edit{font-size:18px;cursor:pointer}
+.me-quick{display:flex;background:#fff;margin:0 0 10px;border-radius:12px;padding:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.me-quick>div{flex:1;text-align:center;font-size:11px;color:#666}
+.me-quick .ic{width:40px;height:40px;border-radius:50%;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.me-quick .ic.q1{background:#ffb02e}.me-quick .ic.q2{background:#ff7a45}
+.me-block{background:#fff;margin:0 10px 10px;border-radius:10px;padding:14px 12px}
+.me-bhd{display:flex;align-items:center;font-size:15px;font-weight:600;color:#222;margin-bottom:14px}
+.me-bhd .all{margin-left:auto;font-size:12px;color:#999;font-weight:400;cursor:pointer}
+.me-grid{display:flex;flex-wrap:wrap}
+.me-grid>div{width:20%;text-align:center;margin-bottom:16px;font-size:11px;color:#555;cursor:pointer;position:relative}
+.me-grid>div.new{color:#ff6a00;font-weight:600}
+.me-grid .ic{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;position:relative}
+.me-grid .dot{position:absolute;top:-3px;right:-3px;background:#ff4400;color:#fff;border-radius:9px;font-size:9px;padding:0 4px;font-style:normal}
+.ic.c1{background:#5ac8e8}.ic.c2{background:#7fd1c0}.ic.c3{background:#8bc34a}.ic.c4{background:#ffb74d}.ic.c5{background:#ff8a65}.ic.c6{background:#ba9be8}.ic.c7{background:#4fc3f7}.ic.c8{background:#ff7a9c}.ic.c9{background:#ff6a00}
+.me-help{display:flex;background:#fff;margin:0 10px 10px;border-radius:10px;padding:14px 4px}
+.me-help>div{flex:1;text-align:center;color:#555;font-size:11px}
+.me-help .ic{margin:0 auto 6px;width:40px;height:40px;font-size:19px}
 /* 资料页 */
 .profile-hd{background:#fff;height:44px;display:flex;align-items:center;justify-content:center;position:relative;font-size:17px;font-weight:600;border-bottom:1px solid #f0f0f0;position:sticky;top:0;z-index:20}
 .profile-hd .back{position:absolute;left:14px;font-size:22px;font-weight:400;color:#333}
@@ -278,8 +306,48 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
           <div id="orderArea"></div>
         </div>
 
-        <!-- 我的药师帮（个人资料页） -->
+        <!-- 我的药师帮（个人中心，对齐药师帮 App 我的页） -->
         <div class="mpage" id="page-home">
+          <div class="me-head">
+            <div class="me-top"><span class="back" data-act="back">‹</span><span class="icons">🎧 ⚙ 🔔</span></div>
+            <div class="me-user"><span class="me-avatar">🧑‍⚕️</span><div class="me-uinfo"><div class="me-name">药师60221 <span class="me-real">实名</span></div><div class="me-store">苍城镇联和村委会卫生站 ⇄</div></div><span class="me-edit" data-act="openProfile">✎</span></div>
+            <div class="me-quick">
+              <div><span class="ic q1">🎫</span>优惠券</div><div><span class="ic q2">💰</span>我的财富</div>
+              <div><span class="ic c1">📜</span>我的资质</div><div><span class="ic c2">📍</span>收货地址</div><div><span class="ic c3">🧾</span>开票信息</div>
+            </div>
+          </div>
+          <div class="me-block">
+            <div class="me-bhd">我的采购单 <span class="all" data-act="goOrders">全部订单 ›</span></div>
+            <div class="me-grid">
+              <div data-act="goOrders"><span class="ic c1">💳</span>待付款</div>
+              <div data-act="goOrders"><span class="ic c4">📦<i class="dot">3</i></span>待发货</div>
+              <div data-act="goOrders"><span class="ic c3">🚚</span>待收货</div>
+              <div data-act="goOrders"><span class="ic c5">↩</span>退款/售后</div>
+              <div data-act="goOrders"><span class="ic c6">🧾</span>发票中心</div>
+            </div>
+          </div>
+          <div class="me-block">
+            <div class="me-bhd">常用工具</div>
+            <div class="me-grid">
+              <div data-act="tip"><span class="ic c1">🔬</span>检验报告</div>
+              <div data-act="tip"><span class="ic c2">📚</span>我的学习</div>
+              <div data-act="tip"><span class="ic c3">🏪</span>我的商家</div>
+              <div data-act="tip"><span class="ic c4">👁</span>浏览历史</div>
+              <div data-act="tip"><span class="ic c5">⭐</span>收藏商品</div>
+              <div data-act="tip"><span class="ic c6">🔍</span>批量搜索比价</div>
+              <div data-act="tip"><span class="ic c7">💵</span>药赚钱</div>
+              <div data-act="tip"><span class="ic c8">🌍</span>全球购</div>
+              <div data-act="tip"><span class="ic c9">📅</span>我的预定</div>
+              <div class="new" data-act="openMember"><span class="ic c9">👥</span>成员管理</div>
+            </div>
+          </div>
+          <div class="me-help">
+            <div><span class="ic c1">🧑‍💼</span>我的采购顾问</div><div><span class="ic c2">📮</span>帮助与反馈</div><div><span class="ic c3">🧭</span>新手指引</div>
+          </div>
+        </div>
+
+        <!-- 个人资料修改（我的药师帮 > 编辑） -->
+        <div class="mpage" id="page-profile">
           <div class="profile-hd"><span class="back" data-act="back">‹</span>个人资料修改</div>
           <div class="group">
             <div class="row">头像<span class="v"><span class="avatar">🍨</span><span class="arr">›</span></span></div>
@@ -299,7 +367,6 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
             <div class="row">绑定手机<span class="v">135****0221 <span class="arr">›</span></span></div>
             <div class="row" data-act="tip">账号绑定<span class="v">绑定第三方账号 <span class="arr">›</span></span></div>
             <div class="row" data-act="tip">修改密码<span class="v"><span class="arr">›</span></span></div>
-            <div class="row" data-act="openMember"><span class="v" style="margin-left:0;color:#333">成员管理</span><span class="v">门店成员与权限 <span class="arr">›</span></span></div>
           </div>
         </div>
 
@@ -375,23 +442,13 @@ const MEMBERS=[
   {nick:'药师55218',name:'刘芳',phone:'13502228899',status:'生效中',time:'2025-06-21'},
   {nick:'ys_chenjing',name:'陈静',phone:'13711002233',status:'生效中',time:'2025-09-07'}
 ];
-const AUDITS=[
-  {type:'加入药店申请',who:'张明',time:'2026-12-08 14:30',status:'待审批'},
-  {type:'加入药店申请',who:'孙丽',time:'2026-12-07 09:15',status:'待审批'},
-  {type:'管理员认证',who:'赵敏',time:'2026-12-05 16:42',status:'待审批'},
-  {type:'加入药店申请',who:'刘芳',time:'2026-11-20 10:08',status:'已通过'},
-  {type:'加入药店申请',who:'王强',time:'2026-10-12 15:33',status:'已驳回'}
-];
+/* 2.3.3 成员管理与权限清单（5 项） */
 const PERMS=[
-  ['订单和售后权限','查看全门店所有状态订单（包含已下单未支付等、已取消）','否','是','可委派为订单查看员'],
-  ['订单和售后权限','查看购物车','仅本人购物车','全门店','可委派'],
-  ['订单和售后权限','查看订单详情、物流、合同、随货资料','仅本人订单','全门店','可委派'],
-  ['订单和售后权限','申请售后、退款、投诉','仅本人订单','全门店','可委派为售后专员'],
-  ['订单和售后权限','查看全门店售后','否','是','可委派'],
-  ['订单和售后权限','申请、查看、下载发票','仅本人订单','全门店','可委派为开票人员'],
-  ['订单和售后权限','批量导出订单和商品明细','否','是','需控制字段和期限'],
-  ['成员与授权管理权限','禁用、移除成员','否','是','移除需二次确认'],
-  ['成员与授权管理权限','分配权限','否','是','可委派']
+  ['订单权限','查看门店所有订单','仅本人订单','全门店','可委派','勾选后，该用户可以查看该门店下全部订单，包含已下单未支付、已取消订单'],
+  ['订单权限','查看门店全部用户购物车','仅本人购物车','全门店','可委派','勾选后，该用户可以查看该门店下所有用户的购物车信息'],
+  ['售后权限','申请售后权限','仅本人订单','全门店','可委派','勾选后，该用户可以对该门店下所有订单发起退款、投诉'],
+  ['售后权限','下载发票','仅本人订单','全门店','可委派','勾选后，该用户可以对该门店下所有订单下载发票'],
+  ['授权管理权限','修改用户权限','否','是','可委派','勾选后，该用户可以对该门店下全部用户修改权限']
 ];
 const state={page:'cart',role:'admin',cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members'};
 function isChecked(k){return state.checked[k]!==false;}
@@ -468,45 +525,32 @@ function renderMember(){
   const area=document.getElementById('memberArea');if(!area)return;
   const role=state.role;
   const roleName=role==='admin'?'管理员':role==='member'?'店员':'未认证';
-  const pending=AUDITS.filter(a=>a.status==='待审批').length;
   // 门店信息条
   let h='<div class="mem-meta"><div class="shop">苍城镇联和村委会卫生站</div>'+
     '<div class="meta-line"><span class="role-pill '+(role==='admin'?'admin':role==='member'?'member':'guest')+'">'+roleName+'</span>'+
-    '<span>门店成员 '+MEMBERS.filter(m=>m.status==='生效中').length+' 人</span><span>待审批 '+pending+' 条</span></div>'+
-    '<div class="perm-tip">一期范围：仅展示需求文档「一期考虑」的权限项，未列出的一律不展示、不开放。</div></div>';
-  // 管理员/店员：tab
+    '<span>门店成员 '+MEMBERS.filter(m=>m.status==='生效中').length+' 人</span></div>'+
+    '<div class="perm-tip">权限清单：仅展示 2.3.3 成员管理与权限清单中的权限项，未列出的一律不展示、不开放。</div></div>';
   if(role!=='guest'){
     h+='<div class="mem-tabs">'+
       '<a data-mt="members" class="'+(state.memberTab==='members'?'cur':'')+'">成员列表</a>'+
-      (role==='admin'?'<a data-mt="audit" class="'+(state.memberTab==='audit'?'cur':'')+'">审核记录'+(pending?'<span class="dot">'+pending+'</span>':'')+'</a>':'')+
       '<a data-mt="perms" class="'+(state.memberTab==='perms'?'cur':'')+'">我的权限</a></div>';
   }
   const tab=state.memberTab;
   if(role==='guest'){
-    h+='<div class="mem-empty"><div class="ic">🔒</div>您尚未加入药店，暂无成员管理权限。<br><span style="font-size:12px;color:#999">申请加入并经管理员审核通过后，即可查看成员与权限。</span></div>';
-    h+='<div style="padding:0 10px"><button class="mem-primary" data-act="tip">申请加入药店</button></div>';
-  } else if(tab==='audit'&&role==='admin'){
-    h+='<div class="mem-list">'+AUDITS.map(a=>{
-      const tag=a.status==='待审批'?'wait':a.status==='已通过'?'ok':'no';
-      return '<div class="mem-card"><div class="l1">'+a.type+'<span class="tag '+tag+'">'+a.status+'</span></div>'+
-        '<div class="l2">申请人：'+a.who+'　时间：'+a.time+'</div>'+
-        (a.status==='待审批'?'<div class="ops"><a data-act="tip">查看详情</a><a class="warn" data-act="tip">通过</a><a data-act="tip">驳回</a></div>':'')+
-        '</div>';
-    }).join('')+'</div>';
+    h+='<div class="mem-empty"><div class="ic">🔒</div>您尚未加入药店，暂无成员管理权限。<br><span style="font-size:12px;color:#999">获得药店的采购权限后，即自动加入药店并拥有对应权限。</span></div>';
+    h+='<div style="padding:0 10px"><button class="mem-primary" data-act="tip">获取采购权限</button></div>';
   } else if(tab==='perms'){
     const list=role==='admin'?PERMS:PERMS.filter(p=>p[2]!=='否');
-    h+='<div class="perm-tip-m">仅展示一期考虑的权限项（共 '+list.length+' 项）。'+(role==='admin'?'管理员默认拥有全部权限，可委派。':'普通成员仅拥有默认开放的权限，不可邀请/审批/分配权限。')+'</div>'+
-      '<div class="mem-list">'+list.map(p=>'<div class="mem-card"><div class="perm-row"><span class="b">'+p[0]+'</span>'+p[1]+
-        '<div class="d">本人：'+p[2]+'　管理员：'+p[3]+'　委派：'+p[4]+'</div></div></div>').join('')+'</div>';
+    h+='<div class="perm-tip-m">权限清单（共 '+list.length+' 项）。'+(role==='admin'?'管理员默认拥有全部权限，可委派。':'普通成员仅拥有默认开放的权限，不可分配权限。')+'</div>'+
+      '<div class="mem-list">'+list.map(p=>'<div class="mem-card"><div class="perm-row"><span class="b">'+p[0]+'</span>　'+p[1]+
+        '<div class="d">'+p[5]+'</div><div class="d">普通员工：'+p[2]+'　管理员：'+p[3]+'</div></div></div>').join('')+'</div>';
   } else {
-    // 成员列表
-    if(role==='admin') h+='<div class="mem-actions"><button class="mem-primary" data-act="tip">＋ 邀请成员</button><button class="ghost" data-mt="audit">审核记录 ('+pending+')</button></div>';
     const list=role==='admin'?MEMBERS:MEMBERS.filter(m=>m.name==='陈艳');
     h+='<div class="mem-list">'+list.map(m=>{
       const off=m.status!=='生效中';
       return '<div class="mem-card"><div class="l1">'+m.name+'<span class="st'+(off?' off':'')+'">'+m.status+'</span></div>'+
         '<div class="l2">账号昵称：'+m.nick+'　手机号：'+m.phone+'　创建：'+m.time+'</div>'+
-        (role==='admin'&&!off?'<div class="ops"><a data-act="tip">权限管理</a><a data-act="tip">转移管理员身份</a><a class="warn" data-act="tip">禁用</a></div>':'')+
+        (role==='admin'&&!off?'<div class="ops"><a data-act="tip">修改权限</a><a data-act="tip">转移管理员身份</a><a class="warn" data-act="tip">禁用</a></div>':'')+
         '</div>';
     }).join('')+'</div>';
   }
@@ -562,7 +606,10 @@ document.addEventListener('click',e=>{
   const act=el.dataset.act;
   if(act==='tip'){toast('Demo 交互占位');return;}
   if(act==='back'){state.page='home';render();return;}
-  // 进入成员管理（我的药师帮 > 账号与安全）
+  // 我的药师帮个人中心 → 子页
+  if(act==='openProfile'){state.page='profile';render();return;}
+  if(act==='goOrders'){state.page='orders';render();return;}
+  // 进入成员管理（我的药师帮 > 常用工具）
   if(act==='openMember'){state.page='member';state.memberTab='members';render();return;}
   // 编辑态切换
   if(act==='edit'){state.editMode=true;render();return;}
