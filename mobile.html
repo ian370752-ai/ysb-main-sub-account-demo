@@ -112,6 +112,56 @@ body{font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-seri
 .row .v .arr{color:#bbb}
 .row .avatar{width:46px;height:46px;border-radius:50%;background:#eef1f5;display:flex;align-items:center;justify-content:center;font-size:24px}
 .gtitle{background:#f5f5f5;padding:9px 14px;font-size:13px;color:#666;font-weight:600}
+/* 成员管理 */
+.mem-meta{background:#fff;margin-top:10px;padding:12px 14px;color:#888;font-size:12px;line-height:1.9}
+.mem-meta b{color:#333}
+.mem-meta .shop{font-size:15px;color:#222;font-weight:600}
+.mem-meta .meta-line{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
+.mem-meta .perm-tip{color:#b8712a;font-size:11px;line-height:1.6;background:#fff8f0;border-radius:4px;padding:5px 8px}
+.mem-tabs{display:flex;background:#fff;border-bottom:1px solid #eee;padding:0 6px;gap:16px;position:sticky;top:44px;z-index:19}
+.mem-tabs a{font-size:13px;color:#666;padding:10px 4px;position:relative;cursor:pointer;white-space:nowrap}
+.mem-tabs a.cur{color:#ff6a00;font-weight:600}
+.mem-tabs a.cur:after{content:'';position:absolute;left:4px;right:4px;bottom:0;height:2px;background:#ff6a00}
+.mem-tabs a .dot{position:absolute;top:3px;right:-6px;background:#ff4400;color:#fff;border-radius:8px;font-size:9px;padding:0 4px}
+.mem-list{padding-bottom:12px}
+.mem-list .mem-card .tag{font-size:10px;border-radius:6px;padding:1px 7px;margin-left:8px;font-weight:400}
+.mem-list .mem-card .tag.wait{background:#fff0e5;color:#ff6a00}
+.mem-list .mem-card .tag.ok{background:#eaf7ee;color:#39a05a}
+.mem-list .mem-card .tag.no{background:#f0f0f0;color:#999}
+.mem-actions{padding:10px;display:flex;gap:10px}
+.mem-primary{border:0;background:#ff6a00;color:#fff;border-radius:18px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.mem-actions .mem-primary{flex:1}
+button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px;padding:9px 14px;font-size:13px;cursor:pointer}
+.mem-empty{text-align:center;padding:46px 16px;color:#666;font-size:14px;line-height:2}
+.mem-empty .ic{font-size:42px;color:#bbb}
+.role-pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;margin-left:6px}
+.role-pill.admin{background:#fff0e5;color:#ff6a00}
+.role-pill.member{background:#eaf3ff;color:#2f7de1}
+.role-pill.guest{background:#eee;color:#999}
+.mem-actions{display:flex;gap:10px;padding:12px 14px;background:#fff;margin-top:10px}
+.mem-actions button{flex:1;border:1px solid #ff6a00;color:#ff6a00;background:#fff;border-radius:18px;padding:8px;font-size:13px;cursor:pointer}
+.mem-actions button.ghost{border-color:#ddd;color:#666}
+.mem-audit{margin-left:auto;color:#ff6a00;font-size:12px;cursor:pointer;align-self:center}
+.mem-card{background:#fff;margin:10px 10px 0;border-radius:10px;padding:12px 14px}
+.mem-card .l1{display:flex;align-items:center;gap:8px;font-size:15px;color:#222;font-weight:600}
+.mem-card .l1 .st{margin-left:auto;font-size:11px;color:#39a05a;background:#eaf7ee;border-radius:8px;padding:1px 7px;font-weight:400}
+.mem-card .l1 .st.off{color:#999;background:#f0f0f0}
+.mem-card .l2{color:#888;font-size:12px;margin-top:5px}
+.mem-card .ops{display:flex;gap:14px;margin-top:10px;padding-top:10px;border-top:1px solid #f2f2f2}
+.mem-card .ops a{color:#2f7de1;font-size:12px;cursor:pointer}
+.mem-card .ops a.warn{color:#ff6a00}
+.perm-tip-m{background:#fff8f0;color:#b8712a;font-size:11px;line-height:1.7;padding:9px 14px;margin:10px 10px 0;border-radius:6px}
+.perm-row{padding:9px 0;border-bottom:1px solid #f2f2f2;font-size:12px;color:#333;line-height:1.6}
+.perm-row:last-child{border-bottom:0}
+.perm-row .b{color:#ff6a00;font-size:11px;margin-right:6px}
+.perm-row .d{color:#999;font-size:11px;margin-top:2px}
+.audit-row{padding:9px 0;border-bottom:1px solid #f2f2f2;font-size:12px;color:#444;line-height:1.6}
+.audit-row:last-child{border-bottom:0}
+.audit-row .tag{font-size:10px;border-radius:6px;padding:1px 6px;margin-left:6px}
+.audit-row .tag.wait{background:#fff0e5;color:#ff6a00}
+.audit-row .tag.ok{background:#eaf7ee;color:#39a05a}
+.audit-row .tag.no{background:#f0f0f0;color:#999}
+.audit-row .note{color:#999;font-size:11px}
 /* 编辑态底栏 */
 .hd .right a.done{color:#ff6a00}
 .editbar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;display:none;align-items:center;gap:8px;padding:10px 12px;z-index:40;box-shadow:0 -3px 12px rgba(0,0,0,.05)}
@@ -228,8 +278,8 @@ body{font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-seri
           <div id="orderArea"></div>
         </div>
 
-        <!-- 个人资料修改 -->
-        <div class="mpage" id="page-profile">
+        <!-- 我的药师帮（个人资料页） -->
+        <div class="mpage" id="page-home">
           <div class="profile-hd"><span class="back" data-act="back">‹</span>个人资料修改</div>
           <div class="group">
             <div class="row">头像<span class="v"><span class="avatar">🍨</span><span class="arr">›</span></span></div>
@@ -249,7 +299,14 @@ body{font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-seri
             <div class="row">绑定手机<span class="v">135****0221 <span class="arr">›</span></span></div>
             <div class="row" data-act="tip">账号绑定<span class="v">绑定第三方账号 <span class="arr">›</span></span></div>
             <div class="row" data-act="tip">修改密码<span class="v"><span class="arr">›</span></span></div>
+            <div class="row" data-act="openMember"><span class="v" style="margin-left:0;color:#333">成员管理</span><span class="v">门店成员与权限 <span class="arr">›</span></span></div>
           </div>
+        </div>
+
+        <!-- 成员管理（我的药师帮 > 账号与安全 > 成员管理） -->
+        <div class="mpage" id="page-member">
+          <div class="profile-hd"><span class="back" data-act="back">‹</span>成员管理</div>
+          <div id="memberArea"></div>
         </div>
 
         <!-- 商家筛选底部弹层（含原管理员加购用户筛选） -->
@@ -284,7 +341,7 @@ body{font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-seri
   </div>
   <div class="lab">页面</div>
   <div class="seg" id="pageSeg">
-    <button data-page="cart" class="on">购物车</button><button data-page="orders">我的订单</button><button data-page="profile">个人资料</button>
+    <button data-page="home">我的药师帮</button><button data-page="cart" class="on">购物车</button><button data-page="orders">我的订单</button>
   </div>
   <div class="lab">角色视图</div>
   <div class="seg" id="roleSeg">
@@ -310,7 +367,33 @@ const ORDERS=[
   {id:'YS2126120814420822',time:'12-08 14:48',st:'待发货',status:'待发货',who:'张明',
    name:'太极 阿莫西林胶囊0.25g*50粒',maker:'西南药业股份有限公司',price:'4.75',qty:40,refund:'',tot:'¥190.00',real:'¥190.00',deliver:'药宝康旗舰店',img:'💊'}
 ];
-const state={page:'cart',role:'admin',cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:''};
+const MEMBERS=[
+  {nick:'药师20637',name:'陈艳',phone:'19837220637',status:'生效中',time:'2024-03-12'},
+  {nick:'ys_zhang',name:'张明',phone:'13902221111',status:'生效中',time:'2024-05-08'},
+  {nick:'药师30912',name:'李红',phone:'13600001234',status:'生效中',time:'2025-01-19'},
+  {nick:'ys_wangqiang',name:'王强',phone:'18812345678',status:'已移除',time:'2023-11-02'},
+  {nick:'药师55218',name:'刘芳',phone:'13502228899',status:'生效中',time:'2025-06-21'},
+  {nick:'ys_chenjing',name:'陈静',phone:'13711002233',status:'生效中',time:'2025-09-07'}
+];
+const AUDITS=[
+  {type:'加入药店申请',who:'张明',time:'2026-12-08 14:30',status:'待审批'},
+  {type:'加入药店申请',who:'孙丽',time:'2026-12-07 09:15',status:'待审批'},
+  {type:'管理员认证',who:'赵敏',time:'2026-12-05 16:42',status:'待审批'},
+  {type:'加入药店申请',who:'刘芳',time:'2026-11-20 10:08',status:'已通过'},
+  {type:'加入药店申请',who:'王强',time:'2026-10-12 15:33',status:'已驳回'}
+];
+const PERMS=[
+  ['订单和售后权限','查看全门店所有状态订单（包含已下单未支付等、已取消）','否','是','可委派为订单查看员'],
+  ['订单和售后权限','查看购物车','仅本人购物车','全门店','可委派'],
+  ['订单和售后权限','查看订单详情、物流、合同、随货资料','仅本人订单','全门店','可委派'],
+  ['订单和售后权限','申请售后、退款、投诉','仅本人订单','全门店','可委派为售后专员'],
+  ['订单和售后权限','查看全门店售后','否','是','可委派'],
+  ['订单和售后权限','申请、查看、下载发票','仅本人订单','全门店','可委派为开票人员'],
+  ['订单和售后权限','批量导出订单和商品明细','否','是','需控制字段和期限'],
+  ['成员与授权管理权限','禁用、移除成员','否','是','移除需二次确认'],
+  ['成员与授权管理权限','分配权限','否','是','可委派']
+];
+const state={page:'cart',role:'admin',cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members'};
 function isChecked(k){return state.checked[k]!==false;}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',1600);}
 function modal(h){document.getElementById('modal').innerHTML='<button class="x" onclick="closeModal()">×</button>'+h;document.getElementById('mask').classList.add('open');}
@@ -381,6 +464,54 @@ function renderOrders(){
   });
   area.innerHTML=h;
 }
+function renderMember(){
+  const area=document.getElementById('memberArea');if(!area)return;
+  const role=state.role;
+  const roleName=role==='admin'?'管理员':role==='member'?'店员':'未认证';
+  const pending=AUDITS.filter(a=>a.status==='待审批').length;
+  // 门店信息条
+  let h='<div class="mem-meta"><div class="shop">苍城镇联和村委会卫生站</div>'+
+    '<div class="meta-line"><span class="role-pill '+(role==='admin'?'admin':role==='member'?'member':'guest')+'">'+roleName+'</span>'+
+    '<span>门店成员 '+MEMBERS.filter(m=>m.status==='生效中').length+' 人</span><span>待审批 '+pending+' 条</span></div>'+
+    '<div class="perm-tip">一期范围：仅展示需求文档「一期考虑」的权限项，未列出的一律不展示、不开放。</div></div>';
+  // 管理员/店员：tab
+  if(role!=='guest'){
+    h+='<div class="mem-tabs">'+
+      '<a data-mt="members" class="'+(state.memberTab==='members'?'cur':'')+'">成员列表</a>'+
+      (role==='admin'?'<a data-mt="audit" class="'+(state.memberTab==='audit'?'cur':'')+'">审核记录'+(pending?'<span class="dot">'+pending+'</span>':'')+'</a>':'')+
+      '<a data-mt="perms" class="'+(state.memberTab==='perms'?'cur':'')+'">我的权限</a></div>';
+  }
+  const tab=state.memberTab;
+  if(role==='guest'){
+    h+='<div class="mem-empty"><div class="ic">🔒</div>您尚未加入药店，暂无成员管理权限。<br><span style="font-size:12px;color:#999">申请加入并经管理员审核通过后，即可查看成员与权限。</span></div>';
+    h+='<div style="padding:0 10px"><button class="mem-primary" data-act="tip">申请加入药店</button></div>';
+  } else if(tab==='audit'&&role==='admin'){
+    h+='<div class="mem-list">'+AUDITS.map(a=>{
+      const tag=a.status==='待审批'?'wait':a.status==='已通过'?'ok':'no';
+      return '<div class="mem-card"><div class="l1">'+a.type+'<span class="tag '+tag+'">'+a.status+'</span></div>'+
+        '<div class="l2">申请人：'+a.who+'　时间：'+a.time+'</div>'+
+        (a.status==='待审批'?'<div class="ops"><a data-act="tip">查看详情</a><a class="warn" data-act="tip">通过</a><a data-act="tip">驳回</a></div>':'')+
+        '</div>';
+    }).join('')+'</div>';
+  } else if(tab==='perms'){
+    const list=role==='admin'?PERMS:PERMS.filter(p=>p[2]!=='否');
+    h+='<div class="perm-tip-m">仅展示一期考虑的权限项（共 '+list.length+' 项）。'+(role==='admin'?'管理员默认拥有全部权限，可委派。':'普通成员仅拥有默认开放的权限，不可邀请/审批/分配权限。')+'</div>'+
+      '<div class="mem-list">'+list.map(p=>'<div class="mem-card"><div class="perm-row"><span class="b">'+p[0]+'</span>'+p[1]+
+        '<div class="d">本人：'+p[2]+'　管理员：'+p[3]+'　委派：'+p[4]+'</div></div></div>').join('')+'</div>';
+  } else {
+    // 成员列表
+    if(role==='admin') h+='<div class="mem-actions"><button class="mem-primary" data-act="tip">＋ 邀请成员</button><button class="ghost" data-mt="audit">审核记录 ('+pending+')</button></div>';
+    const list=role==='admin'?MEMBERS:MEMBERS.filter(m=>m.name==='陈艳');
+    h+='<div class="mem-list">'+list.map(m=>{
+      const off=m.status!=='生效中';
+      return '<div class="mem-card"><div class="l1">'+m.name+'<span class="st'+(off?' off':'')+'">'+m.status+'</span></div>'+
+        '<div class="l2">账号昵称：'+m.nick+'　手机号：'+m.phone+'　创建：'+m.time+'</div>'+
+        (role==='admin'&&!off?'<div class="ops"><a data-act="tip">权限管理</a><a data-act="tip">转移管理员身份</a><a class="warn" data-act="tip">禁用</a></div>':'')+
+        '</div>';
+    }).join('')+'</div>';
+  }
+  area.innerHTML=h;
+}
 function render(){
   document.querySelectorAll('.mpage').forEach(p=>p.classList.remove('show'));
   document.getElementById('page-'+state.page).classList.add('show');
@@ -397,7 +528,7 @@ function render(){
   document.getElementById('cartHdRight').innerHTML=state.editMode
     ?'<a data-act="share">分享</a><a class="done" data-act="doneEdit">完成</a>'
     :'<a data-act="filter">筛选</a><a data-act="edit">编辑</a>';
-  renderCart();renderOrders();renderFilter();renderSheet();
+  renderCart();renderOrders();renderMember();renderFilter();renderSheet();
 }
 function renderFilter(){
   document.getElementById('fopts').innerHTML=allBuyers().map(w=>
@@ -423,12 +554,16 @@ document.getElementById('roleSeg').onclick=e=>{const b=e.target.closest('button[
 document.getElementById('orderTabs').onclick=e=>{const a=e.target.closest('a[data-st]');if(!a)return;state.orderStatus=a.dataset.st;document.querySelectorAll('#orderTabs a').forEach(x=>x.classList.toggle('cur',x===a));renderOrders();};
 document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeModal();};
 document.addEventListener('click',e=>{
+  const mt=e.target.closest('[data-mt]');
+  if(mt){state.memberTab=mt.dataset.mt;renderMember();return;}
   const b=e.target.closest('[data-buyer]');
   if(b){const w=b.dataset.buyer;state.cartDraft=state.cartDraft.includes(w)?state.cartDraft.filter(x=>x!==w):state.cartDraft.concat(w);renderFilter();return;}
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act;
   if(act==='tip'){toast('Demo 交互占位');return;}
-  if(act==='back'){toast('返回上一页（Demo）');return;}
+  if(act==='back'){state.page='home';render();return;}
+  // 进入成员管理（我的药师帮 > 账号与安全）
+  if(act==='openMember'){state.page='member';state.memberTab='members';render();return;}
   // 编辑态切换
   if(act==='edit'){state.editMode=true;render();return;}
   if(act==='doneEdit'){state.editMode=false;render();toast('已完成编辑（Demo）');return;}
