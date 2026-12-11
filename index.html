@@ -287,9 +287,7 @@ table.cart .col-op{width:70px;text-align:center}
           <button class="btn-plain" data-act="switchStore">切换门店</button>
           <span id="roleChip"></span>
           <button class="btn-plain" id="certBtn" data-act="cert">管理员认证</button>
-          <span style="margin-left:auto;color:#888" id="auditText"></span>
         </div>
-        <div class="perm-tip">一期范围说明：本 Demo 仅展示需求文档中「一期考虑」的权限项，不展示、不授予其他权限。</div>
       </div>
       <div id="memberArea"></div>
       <div class="mb-block" id="myPermBlock"></div>
@@ -374,17 +372,13 @@ table.cart .col-op{width:70px;text-align:center}
 <div class="toast" id="toast"></div>
 
 <script>
-/* 仅展示需求文档「一期考虑」的 9 项权限（3.3.4 功能权限与数据权限清单） */
+/* 2.3.3 成员管理与权限清单（5 项） */
 const PERMS = [
-  ["订单和售后权限","查看全门店所有状态订单（包含已下单未支付等、已取消）","否","是","可委派为订单查看员","管理员可查看全门店所有状态订单（包含已下单未支付等、已取消）；普通员工默认不可查看他人订单。"],
-  ["订单和售后权限","查看购物车","仅本人购物车","全门店","可委派","普通员工仅可查看本人购物车；管理员可查看全门店购物车。"],
-  ["订单和售后权限","查看订单详情、物流、合同、随货资料","仅本人订单","全门店","可委派","普通员工仅可查看本人订单的详情、物流、合同和随货资料；管理员可查看全门店订单的相关资料。"],
-  ["订单和售后权限","申请售后、退款、投诉","仅本人订单","全门店","可委派为售后专员","普通员工仅可对本人的订单发起售后、退款与投诉；管理员可代全门店订单发起。"],
-  ["订单和售后权限","查看全门店售后","否","是","可委派","管理员可查看本门店全部售后单及进度；普通员工默认不可查看他人售后单。"],
-  ["订单和售后权限","申请、查看、下载发票","仅本人订单","全门店","可委派为开票人员","普通员工仅可申请、查看、下载本人订单的发票；管理员可处理全门店订单发票。"],
-  ["订单和售后权限","批量导出订单和商品明细","否","是","可委派，需控制字段和期限","管理员可批量导出订单和商品明细，需控制导出字段与时间范围；普通员工默认不可用。"],
-  ["成员与授权管理权限","禁用、移除成员","否","是","可委派，但移除需二次确认","管理员可禁用或移除成员，移除操作需二次确认；普通员工默认不可用。"],
-  ["成员与授权管理权限","分配权限","否","是","可委派","管理员可为成员分配功能与数据权限；普通员工默认不可用。"]
+  ["订单权限","查看门店所有订单","仅本人订单","全门店","可委派","勾选后，该用户可以查看该门店下全部订单，包含已下单未支付、已取消订单"],
+  ["订单权限","查看门店全部用户购物车","仅本人购物车","全门店","可委派","勾选后，该用户可以查看该门店下所有用户的购物车信息"],
+  ["售后权限","申请售后权限","仅本人订单","全门店","可委派","勾选后，该用户可以对该门店下所有订单发起退款、投诉"],
+  ["售后权限","下载发票","仅本人订单","全门店","可委派","勾选后，该用户可以对该门店下所有订单下载发票"],
+  ["授权管理权限","修改用户权限","否","是","可委派","勾选后，该用户可以对该门店下全部用户修改权限"]
 ];
 const MEMBERS = [
   {nick:"药师20637",name:"陈艳",phone:"19837220637",status:"生效中",time:"2024-03-12"},
@@ -439,12 +433,12 @@ function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t
 function openModal(html,wide){const m=document.getElementById("modal");m.innerHTML='<button class="modal-close" type="button" title="关闭" onclick="closeModal()">×</button>'+html;m.className="modal"+(wide?" wide":"");document.getElementById("mask").classList.add("open");}
 function openApplyModal(){
   let opts=STORES.map(s=>'<option>'+s+'</option>').join('');
-  openModal('<h3>申请加入药店</h3>'+
+  openModal('<h3>获取采购权限</h3>'+
     '<div class="form-row"><label>选择药店</label><select id="applyStore">'+opts+'</select></div>'+
     '<div class="form-row"><label>使用人姓名</label><input type="text" id="applyName" placeholder="输入姓名"></div>'+
     '<div class="form-row"><label>手机号</label><input type="text" id="applyPhone" placeholder="输入手机号"></div>'+
-    '<div class="perm-sub">提交后由药店管理员审核；审核通过后即成为该药店的普通成员，按「一期考虑」配置权限。</div>'+
-    '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" data-act="submitApply">提交申请</button></div>');
+    '<div class="perm-sub">无需管理员审核或邀请：获得采购权限后即自动成为该药店成员，并按权限清单配置权限。</div>'+
+    '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" data-act="submitApply">获取权限并加入</button></div>');
 }
 function closeModal(){document.getElementById("mask").classList.remove("open");}
 
@@ -632,7 +626,7 @@ function permChips(role){
   const groups={};
   PERMS.forEach((p,i)=>{(groups[p[0]]=groups[p[0]]||[]).push(i);});
   const on=i=>role==="admin"||PERMS[i][2]!=="否";
-  let h='<div class="perm-title">子账号功能权限</div><div class="perm-sub">共 '+PERMS.length+' 项「一期考虑」权限；点击权限框可勾选/取消，点击板块「全选」可一键选中该板块全部权限，鼠标悬浮可查看权限说明。</div>';
+  let h='<div class="perm-title">子账号功能权限</div><div class="perm-sub">共 '+PERMS.length+' 项权限清单；点击权限框可勾选/取消，点击板块「全选」可一键选中该板块全部权限，鼠标悬浮可查看权限说明。</div>';
   Object.keys(groups).forEach(g=>{
     const idxs=groups[g];
     const all=idxs.every(on);
@@ -653,32 +647,16 @@ function renderMembers(){
     : role==="member" ? '<span class="role-chip member">角色：普通成员</span>'
     : '<span class="role-chip" style="background:#eee;color:#888">角色：未认证用户</span>';
   const certBtn=document.getElementById("certBtn");
-  if(role==="guest"){ certBtn.style.display="inline-block"; certBtn.textContent="申请加入药店"; }
+  if(role==="guest"){ certBtn.style.display="inline-block"; certBtn.textContent="获取采购权限"; }
   else { certBtn.style.display=role==="admin"?"none":"inline-block"; certBtn.textContent="管理员认证"; }
-  const pending=AUDITS.filter(a=>a.status==="待审批").length;
-  document.getElementById("auditText").innerHTML = role==="admin"
-    ? '<a class="audit-link" data-act="audit">审核记录：'+pending+' 条待审批 ›</a>'
-    : role==="guest" ? '<a class="audit-link" data-act="audit">我的申请记录 ›</a>'
-    : '<a class="audit-link" data-act="audit">我的申请与审核记录 ›</a>';
   const area=document.getElementById("memberArea");
   if(role==="guest"){
-    let g='<div class="mb-block"><h3>尚未加入药店</h3>'+
-      '<div class="perm-tip" style="margin-bottom:12px">您尚未完成管理员/普通成员认证，也未加入任何药店。申请加入药店并经管理员审核通过后，即可成为药店成员并使用对应权限。</div>';
-    if(!state.guestApply){
-      g+='<div style="padding:22px;text-align:center;background:#fff;border:1px solid #f0e6de;border-radius:4px">'+
+    const g='<div class="mb-block"><h3>尚未加入药店</h3>'+
+      '<div class="perm-tip" style="margin-bottom:12px">您尚未加入任何药店。现在无需管理员审核或邀请——获得药店的采购权限后，即自动成为该药店的成员并拥有对应权限。</div>'+
+      '<div style="padding:22px;text-align:center;background:#fff;border:1px solid #f0e6de;border-radius:4px">'+
         '<div style="font-size:36px;line-height:1.4">🏪</div>'+
-        '<div style="color:#555;margin:8px 0 16px">还没有加入任何药店，选择一个药店提交加入申请吧</div>'+
-        '<button class="btn-o" data-act="applyJoin">申请加入药店</button></div>';
-    } else {
-      g+='<div style="padding:14px 18px;background:#fff;border:1px solid #f0e6de;border-radius:4px;line-height:2;color:#555">'+
-        '<div><b>申请药店：</b>'+state.guestApply.store+'</div>'+
-        '<div><b>申请人：</b>'+state.guestApply.name+'（'+state.guestApply.phone+'）</div>'+
-        '<div><b>申请时间：</b>'+state.guestApply.time+'</div>'+
-        '<div><b>当前状态：</b><span style="color:#ff6a00">'+state.guestApply.status+'</span>　<span style="color:#999;font-size:13px">等待药店管理员审核，通过后即成为普通成员</span></div>'+
-        '<div><b>可审批人：</b><span style="color:#2f7de1">门店管理员</span>　<span style="color:#999;font-size:13px">（在管理员视图 → 审核记录中可点击「通过」审批本申请）</span></div>'+
-        '</div>';
-    }
-    g+='</div>';
+        '<div style="color:#555;margin:8px 0 16px">还没有加入任何药店，获取采购权限后即可自动加入</div>'+
+        '<button class="btn-o" data-act="applyJoin">获取采购权限</button></div></div>';
     area.innerHTML=g;
     return;
   }
@@ -691,8 +669,7 @@ function renderMembers(){
     '<span class="filter-item"><span class="lab">姓名：</span><span class="combo" data-combo="fName" style="width:110px"><input type="text" placeholder="请输入/选择" autocomplete="off"><span class="caret">▾</span><div class="combo-pop"></div></span></span>'+
     '<span class="filter-item"><span class="lab">手机号：</span><span class="combo" data-combo="fPhone" style="width:140px"><input type="text" placeholder="请输入/选择" autocomplete="off"><span class="caret">▾</span><div class="combo-pop"></div></span></span>'+
     '<select id="fStatus"><option>生效中</option><option>已移除</option><option>全部</option></select>'+
-    '<button class="btn-o" data-act="searchMember">搜索</button><button class="btn-g" data-act="resetMember">重置</button>'+
-    '<button class="btn-o" data-act="invite">邀请成员</button></div><div id="memberTable"></div></div>';
+    '<button class="btn-o" data-act="searchMember">搜索</button><button class="btn-g" data-act="resetMember">重置</button></div><div id="memberTable"></div></div>';
   area.innerHTML=h;
   drawMemberTable();
 }
@@ -703,7 +680,7 @@ function drawMemberTable(){
   const list=MEMBERS.filter(m=>(!nick||m.nick.includes(nick))&&(!name||m.name.includes(name))&&(!phone||m.phone.includes(phone))&&(st==="全部"||m.status===st));
   let h='<table class="grid"><thead><tr><th>账号昵称</th><th>姓名</th><th>手机号</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody>';
   list.forEach((m,i)=>{
-    const ops=m.status==="生效中"?'<a data-act="perm" data-i="'+i+'">权限管理</a>　<a data-act="transfer" data-i="'+i+'">转移管理员身份</a>　<a data-act="disable" data-i="'+i+'">禁用</a>':'<span style="color:#bbb">已移除</span>';
+    const ops=m.status==="生效中"?'<a data-act="perm" data-i="'+i+'">修改权限</a>　<a data-act="transfer" data-i="'+i+'">转移管理员身份</a>　<a data-act="disable" data-i="'+i+'">禁用</a>':'<span style="color:#bbb">已移除</span>';
     h+='<tr><td>'+m.nick+'</td><td>'+m.name+'</td><td>'+m.phone+'</td><td>'+m.status+'</td><td>'+m.time+'</td><td>'+ops+'</td></tr>';
   });
   if(!list.length) h+='<tr><td colspan="6" style="text-align:center;color:#aaa">暂无成员</td></tr>';
@@ -712,14 +689,14 @@ function drawMemberTable(){
 function renderMyPerms(){
   const box=document.getElementById("myPermBlock");
   if(state.role==="guest"){
-    box.innerHTML='<h3>我的功能权限与数据权限</h3><div class="perm-tip">您尚未加入任何药店，暂无功能权限与数据权限。申请加入药店并经管理员审核通过后，将按「一期考虑」配置相应权限。</div>';
+    box.innerHTML='<h3>我的功能权限与数据权限</h3><div class="perm-tip">您尚未加入任何药店，暂无功能权限与数据权限。获得药店采购权限后即自动成为成员，并按权限清单配置相应权限。</div>';
     return;
   }
   const isAdmin=state.role==="admin";
   const list=PERMS.filter(p=>isAdmin||p[2]!=="否");
-  let h='<h3>3.3.4 功能权限与数据权限清单</h3><div class="perm-tip">仅展示需求文档中「一期考虑」的权限项（共 '+PERMS.length+' 项），未列出的一律不展示、不开放。</div>'+
-    '<table class="grid"><thead><tr><th>板块</th><th>具体权限</th><th>普通员工默认</th><th>管理员默认</th><th>是否可以委派</th><th>一期考虑</th></tr></thead><tbody>';
-  list.forEach(p=>{h+='<tr><td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+p[2]+'</td><td>'+p[3]+'</td><td>'+p[4]+'</td><td class="c">✔</td></tr>';});
+  let h='<h3>2.3.3 成员管理与权限清单</h3><div class="perm-sub" style="margin-bottom:8px;color:#d00">管理员附加权限：查看全门店的所有订单（包括各个用户、包含各个状态）、查看购物车、申请售后、退款、开发票、分配权限等</div>'+
+    '<table class="grid"><thead><tr><th>板块</th><th>权限名称</th><th>具体描述（hover时描述）</th><th>普通员工默认</th><th>管理员默认</th></tr></thead><tbody>';
+  list.forEach(p=>{h+='<tr><td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+p[5]+'</td><td>'+p[2]+'</td><td>'+p[3]+'</td></tr>';});
   h+='</tbody></table>';
   box.innerHTML=h;
 }
@@ -730,10 +707,10 @@ function render(){
   document.querySelectorAll("#roleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.role===state.role));
   const cartKw=document.getElementById("cartKw");if(cartKw)cartKw.value=state.cartKwApplied;
   document.getElementById("demoNote").innerHTML = state.role==="admin"
-    ? "管理员视图：我的药师帮内直接展示成员管理（邀请/审批/权限配置），我的订单默认展示全店成员订单。"
+    ? "管理员视图：我的药师帮内直接展示成员管理（成员列表/修改权限），我的订单默认展示全店成员订单。"
     : state.role==="member"
-    ? "普通用户视图：陈艳由管理员审批加入成为普通成员，仅展示自己的权限和申请记录，我的订单仅展示本人订单。"
-    : "未认证用户视图：尚未完成认证、尚未加入药店，可申请加入某个药店，待管理员审核通过后成为成员；暂无权限与订单。";
+    ? "普通用户视图：成员通过采购权限自动加入，仅展示自己的权限，我的订单仅展示本人订单。"
+    : "未认证用户视图：尚未加入药店，获取采购权限后即自动成为成员；暂无权限与订单。";
   document.getElementById("searchInput").value = state.page==="orders" ? "1211头孢克肟颗粒 测试" : "999 感冒灵颗粒";
   document.getElementById("hotwords").innerHTML = state.page==="orders"
     ? "<span>1211头孢克肟颗粒 测试</span><span>诊所常备</span><span>云闪付专享</span><span>买满即送</span><span>套餐组合</span><span>乐药网</span><span>阿莫西林胶囊</span>"
@@ -757,18 +734,18 @@ document.addEventListener("click",e=>{
   }
   if(act==="cert"){
     if(state.role==="guest"){ openApplyModal(); return; }
-    openModal('<h3>管理员认证</h3><div style="line-height:2;color:#555">申请成为本店管理员需完成个人实名认证与药店认证；一个门店仅能设置一名管理员。认证通过后自动获得需求文档「一期考虑」中的管理员默认权限。</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'认证申请已提交（Demo）\')">提交认证</button></div>');return;
+    openModal('<h3>管理员认证</h3><div style="line-height:2;color:#555">申请成为本店管理员需完成个人实名认证与药店认证；一个门店仅能设置一名管理员。认证通过后自动获得权限清单中的管理员默认权限。</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'认证申请已提交（Demo）\')">提交认证</button></div>');return;
   }
   if(act==="applyJoin"){ openApplyModal(); return; }
   if(act==="submitApply"){
     const store=document.getElementById("applyStore").value;
     const name=document.getElementById("applyName").value.trim()||"新用户";
     const phone=document.getElementById("applyPhone").value.trim()||"13800000000";
-    const now="2026-12-10 "+new Date().toTimeString().slice(0,5);
-    const app={type:"加入药店申请",who:name,name:name,store:store,phone:phone,time:now,status:"待审批",by:"—",at:"—",approver:"门店管理员",note:"申请加入「"+store+"」，等待药店管理员审核"};
-    state.guestApply=app;
-    AUDITS.unshift(app);
-    closeModal();render();toast("加入申请已提交，等待管理员审核（Demo）");return;
+    const today=new Date().toISOString().slice(0,10);
+    MEMBERS.unshift({nick:"药师"+Math.floor(10000+Math.random()*89999),name:name,phone:phone,status:"生效中",time:today});
+    state.role="member";state.guestApply=null;
+    document.querySelectorAll("#roleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.role==="member"));
+    closeModal();render();toast("已获得采购权限，自动加入「"+store+"」成为成员（Demo）");return;
   }
   if(act==="approveJoin"){
     const idx=+el.dataset.i;
@@ -787,7 +764,7 @@ document.addEventListener("click",e=>{
   }
   if(act==="perm"){
     const m=MEMBERS[+el.dataset.i];
-    let h='<div class="perm-sub" style="margin-bottom:10px">权限管理 - '+m.name+'（'+m.phone+'）　仅可配置需求文档中「一期考虑」的权限项，不展示其他权限。</div>'+permChips("member")+
+    let h='<div class="perm-sub" style="margin-bottom:10px">修改权限 - '+m.name+'（'+m.phone+'）　仅可配置权限清单中的权限项，不展示其他权限。</div>'+permChips("member")+
       '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'权限已保存（Demo）\')">保存</button></div>';
     openModal(h,true);return;
   }
