@@ -601,7 +601,7 @@ function renderCart(){
     '<th><input type="checkbox" checked></th><th>商品信息</th><th>单价(元)</th><th>购买数量</th><th>金额(元)</th><th>操作</th></tr></thead><tbody>';
   shops.forEach((x,si)=>{
     const s=x.s;
-    // 店铺行右侧：加购操作人（C 方案落点）——只显示"谁在何时加购"，不再重复"查看加购记录"
+    // 店铺行右侧：只显示"谁在何时加购"，不重复展示加购明细入口
     const addInfo=s.adds.map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 将商品加入了购物车</div>').join('');
     const collapsed=!!state.cartCollapsed[s.id];
     h+='<tr class="cart-shop" id="shop-'+s.id+'"><td colspan="6"><div class="shop-line"><input type="checkbox" checked>'+
