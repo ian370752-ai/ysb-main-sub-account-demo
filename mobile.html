@@ -146,6 +146,7 @@ body{font:14px/1.5 "Microsoft YaHei","微软雅黑","PingFang SC",-apple-system,
 .os-sf{display:flex;gap:10px;margin-top:14px}
 .os-sf button{flex:1;border:1px solid #ddd;background:#fff;border-radius:18px;padding:8px;font-size:13px;cursor:pointer}
 .os-sf button.on{background:#ff6a00;border-color:#ff6a00;color:#fff}
+.pc-apply{margin-left:auto;color:#ff6a00;border:1px solid #ff6a00;border-radius:10px;padding:1px 8px;font-size:11px;cursor:pointer}
 /* 我的药师帮·个人中心 */
 .me-head{background:linear-gradient(135deg,#ff8a1f,#ff5b00);color:#fff;padding:8px 14px 0}
 .me-top{display:flex;align-items:center;justify-content:space-between;font-size:18px;padding:4px 2px 10px}
@@ -383,7 +384,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
                 <div class="os-chip" data-act="osChip">有电子发票</div><div class="os-chip" data-act="osChip">需补传证件</div><div class="os-chip" data-act="osChip">含特殊药品</div>
                 <div class="os-chip" data-act="osChip">无电子发票</div><div class="os-chip" data-act="osChip">部分退款</div><div class="os-chip" data-act="osChip">整单退款</div>
               </div>
-              <div class="os-filterbar">
+              <div class="os-filterbar" id="osFilterbar">
                 <button data-act="openOrderFilter">下单用户 <b id="osBuyerTxt">全部</b> ▾</button>
                 <button data-act="openOrderFilter">支付用户 <b id="osPayerTxt">全部</b> ▾</button>
                 <button data-act="openOrderFilter">取消用户 <b id="osCancelTxt">全部</b> ▾</button>
@@ -598,8 +599,10 @@ const SHOPS=[
     {nick:'药师22018',name:'唐玲',phone:'18802216644',status:'已移除',time:'2023-10-12'}]}
 ];
 function curShop(){return SHOPS[state.shop]||SHOPS[0];}
-const state={shop:0,page:'cart',role:'admin',cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]}};
+const state={shop:0,page:'cart',role:'admin',grants:{},cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]}};
 function isChecked(k){return state.checked[k]!==false;}
+function canViewAllOrders(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allOrders);}
+function canViewAllCarts(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allCarts);}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',1600);}
 function modal(h){document.getElementById('modal').innerHTML='<button class="x" onclick="closeModal()">×</button>'+h;document.getElementById('mask').classList.add('open');}
 function closeModal(){document.getElementById('mask').classList.remove('open');}
@@ -607,7 +610,7 @@ function allBuyers(){return [...new Set(CART.flatMap(s=>s.items.map(i=>i.who)))]
 function visibleCart(){
   return CART.map(s=>({s:s,items:s.items.filter(i=>{
     if(state.role==='guest') return false;
-    if(state.role==='member'&&i.who!=='梁颖愉') return false;
+    if(state.role==='member'&&!state.grants.allCarts&&i.who!=='梁颖愉') return false;
     if(state.cartApplied.length&&!state.cartApplied.includes(i.who)) return false;
     return true;
   })})).filter(x=>x.items.length);
@@ -650,7 +653,7 @@ function renderOrders(){
   const area=document.getElementById('orderArea');
   const rows=ORDERS.filter(o=>{
     if(state.role==='guest') return false;
-    if(state.role==='member'&&o.who!=='梁颖愉') return false;
+    if(state.role==='member'&&!state.grants.allOrders&&o.who!=='梁颖愉') return false;
     if(state.orderStatus!=='全部'&&o.status!==state.orderStatus) return false;
     return true;
   });
@@ -666,7 +669,7 @@ function renderOrders(){
        '</div></div><div class="order-tot">1种'+o.qty+'件 总计: '+o.tot+'　实付款: <b>'+o.real+'</b></div>'+
        '<div class="deliver">配送商: '+o.deliver+'</div>'+
        '<div class="order-btns">'+
-       '<button data-act="opLog" data-id="'+o.id+'">操作记录</button><button data-act="tip">删除订单</button><button data-act="tip">查看配送</button><button class="main" data-act="tip">再次购买</button></div></div>';
+       (canViewAllOrders()?'<button data-act=\'opLog\' data-id=\''+o.id+'\'>操作记录</button>':'')+'<button data-act="tip">删除订单</button><button data-act="tip">查看配送</button><button class="main" data-act="tip">再次购买</button></div></div>';
   });
   area.innerHTML=h;
 }
@@ -694,11 +697,16 @@ function renderMember(){
   if(state.memberTab==='perms'||role==='member'){
     const list=role==='admin'?PERMS:PERMS.filter(p=>p[2]!=='否');
     h+='<div class="perm-tip-m">权限说明：可分配的权限及店员、店长默认权限如下。</div>'+
-      '<div class="mem-list">'+list.map(p=>'<div class="mem-card perm-card">'+
-        '<div class="pc-l1"><span class="b">'+p[0]+'</span>'+p[1]+'</div>'+
+      '<div class="mem-list">'+list.map(p=>{
+        let btn='';
+        if(role==='member'&&p[1]==='查看门店所有订单') btn=state.grants.allOrders?'<span style="color:#2a9d4b">已获得</span>':'<a class="pc-apply" data-act="applyPerm" data-k="allOrders">申请</a>';
+        else if(role==='member'&&p[1]==='查看门店全部用户购物车') btn=state.grants.allCarts?'<span style="color:#2a9d4b">已获得</span>':'<a class="pc-apply" data-act="applyPerm" data-k="allCarts">申请</a>';
+        return '<div class="mem-card perm-card">'+
+        '<div class="pc-l1"><span class="b">'+p[0]+'</span>'+p[1]+btn+'</div>'+
         '<div class="pc-l2">'+p[5]+'</div>'+
         '<div class="pc-l3">店员：'+p[2]+'</div>'+
-        '<div class="pc-l4">店长默认：'+p[3]+'</div></div>').join('')+'</div>';
+        '<div class="pc-l4">店长默认：'+p[3]+'</div></div>';
+      }).join('')+'</div>';
     area.innerHTML=h;return;
   }
   // 成员列表（店长视图）：筛选器，默认状态=生效中
@@ -725,6 +733,7 @@ function renderMember(){
   area.innerHTML=h;
 }
 function renderOrderSearch(){
+  const fb=document.getElementById('osFilterbar');if(fb)fb.style.display=canViewAllOrders()?'':'none';
   const shopList=document.getElementById('osShopList');
   if(shopList)shopList.innerHTML=SHOPS.map((sp,i)=>'<div class="os-row'+(i===state.shop?' cur':'')+'" data-act="pickShop" data-i="'+i+'">'+sp.name+(i===state.shop?'<span class="tag">当前药店</span>':'')+'</div>').join('');
   const cfg=[['buyer','osBuyerList','osBuyerTxt'],['payer','osPayerList','osPayerTxt'],['canceller','osCancelList','osCancelTxt']];
@@ -754,7 +763,7 @@ function render(){
   cartPage.classList.toggle('editMode',state.editMode);
   document.getElementById('cartHdRight').innerHTML=state.editMode
     ?'<a data-act="share">分享</a><a class="done" data-act="doneEdit">完成</a>'
-    :'<a data-act="filter">筛选</a><a data-act="edit">编辑</a>';
+    :(canViewAllCarts()?'<a data-act="filter">筛选</a>':'')+'<a data-act="edit">编辑</a>';
   renderCart();renderOrders();renderMember();renderOrderSearch();renderFilter();renderSheet();
   renderShopNames();
 }
@@ -820,7 +829,7 @@ function renderSheet(){
   window.addEventListener('resize',()=>{if(panel.classList.contains('open'))place();});
 })();
 document.getElementById('pageSeg').onclick=e=>{const b=e.target.closest('button[data-page]');if(!b)return;state.page=b.dataset.page;render();};
-document.getElementById('roleSeg').onclick=e=>{const b=e.target.closest('button[data-role]');if(!b)return;state.role=b.dataset.role;state.cartApplied=[];state.cartDraft=[];render();};
+document.getElementById('roleSeg').onclick=e=>{const b=e.target.closest('button[data-role]');if(!b)return;state.role=b.dataset.role;state.grants={};state.cartApplied=[];state.cartDraft=[];render();};
 document.getElementById('orderTabs').onclick=e=>{const a=e.target.closest('a[data-st]');if(!a)return;state.orderStatus=a.dataset.st;document.querySelectorAll('#orderTabs a').forEach(x=>x.classList.toggle('cur',x===a));renderOrders();};
 document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeModal();};
 document.addEventListener('click',e=>{
@@ -830,6 +839,11 @@ document.addEventListener('click',e=>{
   if(b){const w=b.dataset.buyer;state.cartDraft=state.cartDraft.includes(w)?state.cartDraft.filter(x=>x!==w):state.cartDraft.concat(w);renderFilter();return;}
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act;
+  if(act==='applyPerm'){
+    const k=el.dataset.k;state.grants[k]=true;
+    toast(k==='allOrders'?'已通过申请：可查看全店订单':'已通过申请：可查看全店购物车');
+    render();return;
+  }
   if(act==='tip'){toast('Demo 交互占位');return;}
   if(act==='switchShop'){
     modal('<h3>切换门店</h3><div style="font-size:12px;color:#999;margin-bottom:4px">当前门店：'+curShop().name+'</div>'+
