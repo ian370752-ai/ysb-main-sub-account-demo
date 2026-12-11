@@ -703,8 +703,8 @@ function renderMyPerms(){
     box.innerHTML=m;
     return;
   }
-  let h='<h3>2.3.3 成员管理与权限清单</h3><div class="perm-sub" style="margin-bottom:8px;color:#d00">店长附加权限：查看门店的所有订单（包括各个用户、包含各个状态）、查看购物车、申请售后、退款、开发票、分配权限等</div>'+
-    '<table class="grid"><thead><tr><th>板块</th><th>权限名称</th><th>具体描述（hover时描述）</th><th>店员默认</th><th>店长默认</th></tr></thead><tbody>';
+  let h='<h3>成员管理与权限清单</h3>'+
+    '<table class="grid"><thead><tr><th>板块</th><th>权限名称</th><th>具体描述</th><th>店员默认</th><th>店长默认</th></tr></thead><tbody>';
   PERMS.forEach(p=>{h+='<tr><td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+p[5]+'</td><td>'+p[2]+'</td><td>'+p[3]+'</td></tr>';});
   h+='</tbody></table>';
   box.innerHTML=h;
