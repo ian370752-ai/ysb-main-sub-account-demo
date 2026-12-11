@@ -133,8 +133,8 @@ body{font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-seri
 .demopanel h4{margin:0 0 10px;font-size:15px}
 .demopanel .lab{font-size:12px;color:#999;margin:8px 0 5px}
 .seg{display:flex;gap:5px;flex-wrap:wrap}
-.seg button{border:1px solid #ddd;background:#fff;color:#555;border-radius:4px;padding:5px 8px;font-size:12px;cursor:pointer}
-.seg button.on{background:#fff0e5;border-color:#ff6a00;color:#ff6a00;font-weight:600}
+.seg button,.seg a{border:1px solid #ddd;background:#fff;color:#555;border-radius:4px;padding:5px 8px;font-size:12px;cursor:pointer;text-decoration:none;display:inline-block}
+.seg button.on,.seg a.on{background:#fff0e5;border-color:#ff6a00;color:#ff6a00;font-weight:600}
 .note{background:#f7f7f7;border-radius:5px;padding:8px;color:#777;font-size:11px;line-height:1.5;margin-top:10px}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:300;display:none;align-items:center;justify-content:center}
 .mask.open{display:flex}
@@ -238,6 +238,10 @@ body{font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-seri
 <button class="demofab" id="demoFab">⚙ 切换 Demo</button>
 <div class="demopanel" id="demoPanel">
   <h4>手机版 Demo 切换</h4>
+  <div class="lab">设备版本</div>
+  <div class="seg" id="deviceSeg">
+    <a href="index.html">💻 PC 版</a><a href="mobile.html" class="on">📱 App 手机版</a>
+  </div>
   <div class="lab">页面</div>
   <div class="seg" id="pageSeg">
     <button data-page="cart" class="on">购物车</button><button data-page="orders">我的订单</button><button data-page="profile">个人资料</button>
