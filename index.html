@@ -194,11 +194,15 @@ table.perm td.c{text-align:center;color:#888}
 .cart-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .cart-head h3{margin:0;font-size:20px;color:#222;font-weight:700}
 .cart-coupon{border:1px solid #ffb37a;background:#fff7f0;color:#ff6a00;border-radius:3px;padding:3px 9px;font-size:13px;white-space:nowrap}
-.cart-search{display:flex;height:30px;border:1px solid #ddd;margin-left:auto}
-.cart-search input{width:210px;border:0;outline:0;padding:0 9px;font-size:13px;color:#555}
-.cart-search button{border:0;background:#f5f5f5;color:#666;padding:0 13px;font-size:13px}
-.cart-merchant{color:#666;font-size:13px;margin-bottom:10px}
+.cart-tools{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:12px}
+.cart-search{display:flex;height:30px;border:1px solid #ddd}
+.cart-search input{width:150px;border:0;outline:0;padding:0 9px;font-size:13px;color:#555}
+.cart-search button{border:0;background:#f5f5f5;color:#666;padding:0 12px;font-size:13px;cursor:pointer}
+.cart-merchant{color:#666;font-size:13px;margin:0;border:1px solid #ddd;height:30px;line-height:28px;padding:0 10px;background:#fff;white-space:nowrap;cursor:pointer}
+.cart-merchant:hover{border-color:#ff6a00}
 .cart-merchant b{color:#333}
+.cart-tools .filter-item{flex:0 0 auto}
+.cart-tools .filter-item .lab{font-size:12px}
 table.cart{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
 table.cart th{background:#fafafa;color:#666;font-weight:400;text-align:left;padding:9px 10px;border:1px solid #eee;white-space:nowrap}
 table.cart td{padding:12px 10px;border:1px solid #eee;color:#555;vertical-align:middle}
@@ -211,6 +215,7 @@ table.cart .col-op{width:70px;text-align:center}
 .cart-shop td{background:#fafafa;padding:9px 10px}
 .cart-shop .shop-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cart-shop .shop-title{font-weight:700;color:#333;font-size:14px}
+.cart-shop .shop-pack{font-weight:400;color:#666;font-size:12px}
 .cart-shop .shop-badge{background:#ff6a00;color:#fff;border-radius:2px;font-size:11px;padding:1px 5px}
 .cart-shop .shop-note{color:#666;font-size:12px;margin-top:4px}
 .cart-shop .cart-addinfo{margin-left:auto;text-align:right;font-size:12px;line-height:1.7;color:#777;max-width:48%}
@@ -224,6 +229,7 @@ table.cart .col-op{width:70px;text-align:center}
 .cg-name{color:#333;font-size:13px;line-height:1.5}
 .cg-spec{color:#888;font-size:12px;margin-top:2px}
 .cg-maker{color:#999;font-size:12px;margin-top:2px}
+.cg-code{color:#999;font-size:11px;margin-top:2px}
 .cg-date{color:#999;font-size:12px;margin-top:2px}
 .cart-price{color:#333;font-weight:700}
 .cart-step{display:inline-flex;align-items:center;border:1px solid #ddd;height:26px}
@@ -324,11 +330,11 @@ table.cart .col-op{width:70px;text-align:center}
           <h3>购物车</h3>
           <button class="cart-coupon" data-act="tip">🎁 点击领取全场优惠劵</button>
           <button class="cart-coupon" data-act="tip">去智选对比价格</button>
-          <span class="cart-search"><input id="cartKw" placeholder="输入商品名称搜索" autocomplete="off"><button data-act="searchCart">搜索</button></span>
         </div>
-        <div class="cart-merchant"><b>共 <span id="cartMerchantCount">2</span> 个商家</b>，点击可跳转到购物车中指定商家 ▾</div>
-        <div class="filters" id="cartFilters">
-          <span class="filter-item" id="cartBuyerFilter"><span class="lab">加购用户：</span><span class="combo mcombo" data-mcombo="cartbuyer" style="width:150px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
+        <div class="cart-tools" id="cartFilters">
+          <span class="cart-search"><input id="cartKw" placeholder="输入商品名称搜索" autocomplete="off"><button data-act="searchCart">搜索</button></span>
+          <span class="cart-merchant" data-act="merchantJump"><b>共 <span id="cartMerchantCount">2</span> 个商家</b>，点击可跳转到购物车中指定商家 ▾</span>
+          <span class="filter-item" id="cartBuyerFilter"><span class="lab">加购用户：</span><span class="combo mcombo" data-mcombo="cartbuyer" style="width:110px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
           <button class="btn-o" data-act="searchCart">搜索</button>
           <button class="btn-g" data-act="resetCart">重置</button>
         </div>
@@ -420,14 +426,14 @@ const ORDERS = [
 const ORDER_OPS={};const ORDER_CODES=[574070514677545,574070514677531,574070514677528,574070514677512];ORDERS.forEach((o,i)=>{ORDER_OPS[o.no]=o.ops;o.code=ORDER_CODES[i%ORDER_CODES.length];});
 /* 购物车：按截图还原 2 个商家、2 种商品、共 7 件、合计 ¥112.92；加购记录用于店铺行右侧展示与筛选 */
 const CART=[
-  {id:"c1",name:"湛江市祥泰药业",badge:"顺丰包邮",note:"满600元包邮，还差520.20元，+运费30.00元",ship:"",countText:"已选商品共6种，小计：¥79.80",
+  {id:"c1",name:"湛江市祥泰药业",badge:"赠",pack:"满6000元起配包邮",note:"满600元包邮，还差520.20元，+运费30.00元",ship:"",countText:"已选商品共6种，小计：¥79.80",
    adds:[{w:"张明",t:"2026-12-08 14:32"}],
-   items:[{name:"999 感冒灵颗粒",spec:"10g*9袋",maker:"华润三九医药股份有限公司",price:"13.30",valid:"2027-10-31",prod:"2025-11-07",qty:6,limit:"限购10盒",amount:"79.80",who:"张明",at:"2026-12-08 14:32",img:"💊"}]},
-  {id:"c2",name:"乐兴医药连锁药店",badge:"顺丰包邮",note:"满298元包邮，还差264.88元，+运费0.00元",ship:"辽宁沈阳",countText:"已选商品共1件，小计：¥33.12",
+   items:[{name:"999 感冒灵颗粒",spec:"10g*9袋",maker:"华润三九医药股份有限公司",code:"XJ01MA274AA001002100226",price:"13.30",valid:"2027-10-31",prod:"2025-11-07",qty:6,limit:"限购10盒",amount:"79.80",who:"张明",at:"2026-12-08 14:32",img:"💊"}]},
+  {id:"c2",name:"乐兴医药连锁药店",badge:"赠",pack:"0元起配 299元包邮",note:"满298元包邮，还差264.88元，+运费8.00元",ship:"辽宁沈阳",countText:"已选商品共1件，小计：¥33.12",
    adds:[{w:"陈艳",t:"2026-12-10 09:26"}],
-   items:[{name:"可乐必妥 左氧氟沙星片",spec:"0.5g*4片",maker:"北京第一三共制药有限公司",price:"33.12",valid:"2029-08-17",prod:"2026-08-18",qty:1,limit:"",amount:"33.12",who:"陈艳",at:"2026-12-10 09:26",img:"🧴"}]}
+   items:[{name:"可乐必妥 左氧氟沙星片",spec:"0.5g*4片",maker:"北京吉洛华制药有限公司",code:"XJ01MA274AA001002100226",price:"33.12",valid:"2026-08-17",prod:"2026-08-08",qty:1,limit:"",amount:"33.12",who:"陈艳",at:"2026-12-10 09:26",img:"🧴"}]}
 ];
-const state={page:"home",role:"admin",orderStatus:"全部订单",grants:{},buyers:[],buyerDraft:[],payerDraft:[],payerApplied:[],cancelDraft:[],cancelApplied:[],cartDraft:[],cartApplied:[],cartKwApplied:"",guestApply:null};
+const state={page:"home",role:"admin",orderStatus:"全部订单",grants:{},buyers:[],buyerDraft:[],payerDraft:[],payerApplied:[],cancelDraft:[],cancelApplied:[],cartDraft:[],cartApplied:[],cartKwApplied:"",cartCollapsed:{},guestApply:null};
 const activeNames=()=>MEMBERS.filter(m=>m.status==="生效中").map(m=>m.name);
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._timer);t._timer=setTimeout(()=>t.style.display="none",1800);}
 function openModal(html,wide){const m=document.getElementById("modal");m.innerHTML='<button class="modal-close" type="button" title="关闭" onclick="closeModal()">×</button>'+html;m.className="modal"+(wide?" wide":"");document.getElementById("mask").classList.add("open");}
@@ -595,28 +601,28 @@ function renderCart(){
     '<th><input type="checkbox" checked></th><th>商品信息</th><th>单价(元)</th><th>购买数量</th><th>金额(元)</th><th>操作</th></tr></thead><tbody>';
   shops.forEach((x,si)=>{
     const s=x.s;
-    // 店铺行右侧：加购操作人（C 方案落点）
-    const addInfo=s.adds.map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 将商品加入了购物车</div>').join('')+
-      '<a data-act="cartAddLog" data-s="'+s.id+'">查看加购记录 ›</a>';
-    h+='<tr class="cart-shop"><td colspan="6"><div class="shop-line"><input type="checkbox" checked>'+
-       '<span class="shop-badge">'+s.badge+'</span><span class="shop-title">'+s.name+'</span>'+
+    // 店铺行右侧：加购操作人（C 方案落点）——只显示"谁在何时加购"，不再重复"查看加购记录"
+    const addInfo=s.adds.map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 将商品加入了购物车</div>').join('');
+    const collapsed=!!state.cartCollapsed[s.id];
+    h+='<tr class="cart-shop" id="shop-'+s.id+'"><td colspan="6"><div class="shop-line"><input type="checkbox" checked>'+
+       '<span class="shop-badge">'+s.badge+'</span><span class="shop-title">'+s.name+'</span><span class="shop-pack">（'+s.pack+'）</span>'+
        '<span class="cart-addinfo">'+addInfo+'</span></div>'+
        '<div class="shop-note">'+s.name+' '+s.note+'　<a data-act="tip">去凑单 ›</a>'+(s.ship?'　发货地：'+s.ship:'')+'</div></td></tr>';
-    x.items.forEach((it,ii)=>{
+    if(!collapsed) x.items.forEach((it,ii)=>{
       const amt=(parseFloat(it.price)*it.qty).toFixed(2);
       h+='<tr><td><input type="checkbox" checked></td>'+
-         '<td><div class="cg"><div class="cg-img">'+it.img+'</div><div><div class="cg-name">'+it.name+'</div><div class="cg-spec">'+it.spec+'</div><div class="cg-maker">'+it.maker+'</div><div class="cg-date">有效期至：'+it.valid+'　生产日期：'+it.prod+'</div></div></div></td>'+
+         '<td><div class="cg"><div class="cg-img">'+it.img+'</div><div><div class="cg-name">'+it.name+'</div><div class="cg-spec">'+it.spec+'</div><div class="cg-maker">'+it.maker+'</div>'+(it.code?'<div class="cg-code">'+it.code+'</div>':'')+'<div class="cg-date">有效期至：'+it.valid+'　生产日期：'+it.prod+'</div></div></div></td>'+
          '<td><span class="cart-price">¥'+it.price+'</span></td>'+
          '<td><div class="cart-step"><button data-act="cartQty" data-d="-1" data-s="'+s.id+'" data-i="'+ii+'">−</button><input value="'+it.qty+'" readonly><button data-act="cartQty" data-d="1" data-s="'+s.id+'" data-i="'+ii+'">+</button></div>'+(it.limit?'<div class="cart-limit">'+it.limit+'</div>':'')+'</td>'+
          '<td><span class="cart-amt">¥'+amt+'</span></td>'+
          '<td><a class="cart-del" data-act="tip">删除</a></td></tr>';
     });
-    h+='<tr><td colspan="6"><div class="cart-sum">'+s.countText+'　<a data-act="tip">收起商品 ▴</a></div></td></tr>';
+    h+='<tr><td colspan="6"><div class="cart-sum">'+s.countText+'　<a data-act="cartToggle" data-s="'+s.id+'">'+(collapsed?'展开商品 ⌄':'收起商品 ⌃')+'</a></div></td></tr>';
   });
   h+='</tbody></table>';
   let kinds=0,pieces=0,total=0;
   shops.forEach(x=>x.items.forEach(it=>{kinds++;pieces+=it.qty;total+=parseFloat(it.price)*it.qty;}));
-  h+='<div class="cart-foot"><div class="cart-promo">🎁 促销优惠　专享券满1887.08元，可减20.00元　<a data-act="tip" style="color:#ff6a00">去凑单 ›</a></div>'+
+  h+='<div class="cart-foot"><div class="cart-promo">🎁 凑单优惠　专享券再买887.08元，可减20.00元　<a data-act="tip" style="color:#ff6a00">去凑单 ›</a></div>'+
      '<label class="chk-all"><input type="checkbox" checked>全选</label><span class="foot-ops"><a data-act="tip">删除选中商品</a>　<a data-act="tip">清理购物车</a></span>'+
      '<span class="foot-total">已选择 '+kinds+' 种商品　共 '+pieces+' 件　合计：<b>¥'+total.toFixed(2)+'</b></span>'+
      '<button class="btn-checkout" data-act="tip">去结算</button></div>';
@@ -737,7 +743,7 @@ function render(){
 
 document.getElementById("demoFab").onclick=()=>document.getElementById("demoPanel").classList.toggle("open");
 document.getElementById("pageSeg").onclick=e=>{const b=e.target.closest("button[data-page]");if(!b)return;state.page=b.dataset.page;render();};
-document.getElementById("roleSeg").onclick=e=>{const b=e.target.closest("button[data-role]");if(!b)return;state.role=b.dataset.role;state.buyers=[];state.buyerDraft=[];state.payerDraft=[];state.payerApplied=[];state.cancelDraft=[];state.cancelApplied=[];state.cartDraft=[];state.cartApplied=[];state.cartKwApplied="";syncMComboUI();render();};
+document.getElementById("roleSeg").onclick=e=>{const b=e.target.closest("button[data-role]");if(!b)return;state.role=b.dataset.role;state.buyers=[];state.buyerDraft=[];state.payerDraft=[];state.payerApplied=[];state.cancelDraft=[];state.cancelApplied=[];state.cartDraft=[];state.cartApplied=[];state.cartKwApplied="";state.cartCollapsed={};syncMComboUI();render();};
 document.getElementById("orderTabs").onclick=e=>{const a=e.target.closest("a[data-status]");if(!a)return;state.orderStatus=a.dataset.status;document.querySelectorAll("#orderTabs a").forEach(x=>x.classList.toggle("cur",x===a));renderOrders();};
 document.getElementById("mask").onclick=e=>{if(e.target.id==="mask")closeModal();};
 document.addEventListener("click",e=>{
@@ -798,13 +804,20 @@ document.addEventListener("click",e=>{
     const ms=document.querySelector('.mcombo[data-mcombo="cartbuyer"] .msearch');if(ms)ms.value="";
     syncMComboUI();renderCart();toast("购物车筛选条件已重置");return;
   }
-  if(act==="cartAddLog"){
-    const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
-    let hh='<h3>加购记录 - '+s.name+'</h3><div class="perm-sub">店铺行右侧展示的是该店购物车商品的加购操作人；管理员可见并按加购用户筛选。</div>'+
-      '<table class="grid"><thead><tr><th>加购时间</th><th>加购用户</th><th>商品</th><th>操作</th></tr></thead><tbody>';
-    s.items.forEach(it=>{hh+='<tr><td>'+it.at+'</td><td><span style="color:#2f7de1">'+it.who+'</span></td><td>'+it.name+' '+it.spec+' × '+it.qty+'</td><td>将商品加入了购物车</td></tr>';});
+  if(act==="cartToggle"){
+    const s=el.dataset.s;state.cartCollapsed[s]=!state.cartCollapsed[s];renderCart();return;
+  }
+  if(act==="merchantJump"){
+    let hh='<h3>跳转到指定商家</h3><div class="perm-sub">共 '+CART.length+' 个商家，点击跳转到购物车中对应商家的商品。</div>'+
+      '<table class="grid"><thead><tr><th>商家</th><th>商品数</th><th>小计</th><th>操作</th></tr></thead><tbody>';
+    CART.forEach(s=>{const sub=s.items.reduce((a,i)=>a+parseFloat(i.price)*i.qty,0);hh+='<tr><td>'+s.name+'</td><td>'+s.items.length+'</td><td>¥'+sub.toFixed(2)+'</td><td><a data-act="doJump" data-s="'+s.id+'" style="color:#3377bb;cursor:pointer">跳转 ›</a></td></tr>';});
     hh+='</tbody></table><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>';
     openModal(hh,true);return;
+  }
+  if(act==="doJump"){
+    closeModal();const shop=document.getElementById("shop-"+el.dataset.s);
+    if(shop){shop.scrollIntoView({behavior:"smooth",block:"start"});shop.style.outline="2px solid #ff6a00";setTimeout(()=>shop.style.outline="",1600);}
+    return;
   }
   if(act==="cartQty"){
     const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
