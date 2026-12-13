@@ -145,6 +145,8 @@ table.perm td.c{text-align:center;color:#888}
 .chip .box{width:13px;height:13px;border:1px solid #bbb;background:#fff;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;line-height:1}
 .chip.on{background:#fff0e5;border-color:#ff9a55;color:#ff6a00}
 .chip.on .box{background:#ff6a00;border-color:#ff6a00}
+.chip.half{background:#fff0e5;border-color:#ff9a55;color:#ff6a00}
+.chip.half .box{background:#ff6a00;border-color:#ff6a00;font-size:11px}
 .chip-all{background:#fff7f0;border-color:#ffd0a8;color:#ff6a00;font-weight:700}
 .chip .tip{display:none;position:absolute;left:0;top:calc(100% + 6px);width:320px;background:#333;color:#fff;border-radius:4px;padding:9px 11px;font-size:13px;line-height:1.6;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:normal}
 .chip:hover .tip{display:block}
@@ -637,9 +639,10 @@ function permChips(role){
   let h='<div class="perm-title">子账号功能权限</div><div class="perm-sub">共 '+PERMS.length+' 项权限清单；点击权限框可勾选/取消，点击板块「全选」可一键选中该板块全部权限，鼠标悬浮可查看权限说明。</div>';
   Object.keys(groups).forEach(g=>{
     const idxs=groups[g];
-    const all=idxs.every(on);
+    const sel=idxs.filter(on).length;
+    const all=sel===idxs.length, half=sel>0&&!all;
     h+='<div class="perm-group"><div class="perm-gname">'+g+'</div><div class="perm-chips">';
-    h+='<span class="chip chip-all'+(all?' on':'')+'" data-all="'+g+'"><span class="box">'+(all?'✓':'')+'</span>全选<span class="tip">一键选中「'+g+'」下的全部一期权限。</span></span>';
+    h+='<span class="chip chip-all'+(all?' on':half?' half':'')+'" data-all="'+g+'"><span class="box">'+(all?'✓':half?'−':'')+'</span>全选<span class="tip">一键选中「'+g+'」下的全部一期权限。</span></span>';
     idxs.forEach(i=>{
       const p=PERMS[i];
       h+='<span class="chip'+(on(i)?' on':'')+'" data-perm="'+i+'"><span class="box">'+(on(i)?'✓':'')+'</span>'+p[1]+'<span class="tip"><b>'+p[1]+'</b><br>'+p[5]+'<br>店员默认：'+p[2]+'　店长默认：'+p[3]+'　'+p[4]+'</span></span>';
@@ -647,6 +650,14 @@ function permChips(role){
     h+='</div></div>';
   });
   return h;
+}
+function syncAllChip(groupEl){
+  const a=groupEl&&groupEl.querySelector("[data-all]");if(!a)return;
+  const chips=[...groupEl.querySelectorAll("[data-perm]")];
+  const sel=chips.filter(x=>x.classList.contains("on")).length;
+  const all=sel===chips.length, half=sel>0&&!all;
+  a.classList.toggle("on",all);a.classList.toggle("half",half);
+  a.querySelector(".box").textContent=all?"✓":half?"−":"";
 }
 function renderMembers(){
   const role=state.role;
@@ -965,9 +976,9 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("click",e=>{
   const c=e.target.closest("[data-perm]");
-  if(c){const on=!c.classList.contains("on");c.classList.toggle("on",on);c.querySelector(".box").textContent=on?"✓":"";return;}
+  if(c){const on=!c.classList.contains("on");c.classList.toggle("on",on);c.querySelector(".box").textContent=on?"✓":"";syncAllChip(c.closest(".perm-group"));return;}
   const a=e.target.closest("[data-all]");
-  if(a){const chips=[...a.closest(".perm-group").querySelectorAll("[data-perm]")];const on=!chips.every(x=>x.classList.contains("on"));chips.forEach(x=>{x.classList.toggle("on",on);x.querySelector(".box").textContent=on?"✓":"";});a.classList.toggle("on",on);a.querySelector(".box").textContent=on?"✓":"";return;}
+  if(a){const g=a.closest(".perm-group"),chips=[...g.querySelectorAll("[data-perm]")];const on=!chips.every(x=>x.classList.contains("on"));chips.forEach(x=>{x.classList.toggle("on",on);x.querySelector(".box").textContent=on?"✓":"";});syncAllChip(g);return;}
   if(!e.target.closest(".mcombo")) document.querySelectorAll(".mcombo.open").forEach(x=>x.classList.remove("open"));
   const mo=e.target.closest(".mopt[data-mopt]");
   if(mo){const c=mo.closest(".mcombo"),kind=c.dataset.mcombo,v=mo.dataset.mopt,d=mDraft(kind);
