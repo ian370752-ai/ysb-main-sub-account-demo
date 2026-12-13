@@ -364,6 +364,7 @@ table.cart .col-op{width:70px;text-align:center}
   <div class="pgroup"><div class="plab">角色视图</div><div class="seg" id="roleSeg">
     <button data-role="admin" class="on">店长视图</button>
     <button data-role="member">店员视图</button>
+    <button data-role="memberAdmin">店员（有修改用户权限）</button>
     <button data-role="guest">未认证用户视图</button>
   </div></div>
   <div class="demo-note" id="demoNote"></div>
@@ -429,8 +430,10 @@ const CART=[
    items:[{name:"可乐必妥 左氧氟沙星片",spec:"0.5g*4片",maker:"北京吉洛华制药有限公司",code:"XJ01MA274AA001002100226",price:"33.12",valid:"2026-08-17",prod:"2026-08-08",qty:1,limit:"",amount:"33.12",who:"陈艳",at:"2026-12-10 09:26",img:"🧴"}]}
 ];
 const state={page:"home",role:"admin",orderStatus:"全部订单",grants:{},buyers:[],buyerDraft:[],payerDraft:[],payerApplied:[],cancelDraft:[],cancelApplied:[],cartDraft:[],cartApplied:[],cartKwApplied:"",cartCollapsed:{},guestApply:null};
-function canViewAllOrders(){return state.role==="admin"||(state.role==="member"&&!!state.grants.allOrders);}
-function canViewAllCarts(){return state.role==="admin"||(state.role==="member"&&!!state.grants.allCarts);}
+function isAdminRole(){return state.role==="admin";}
+function canManageMembers(){return state.role==="admin"||state.role==="memberAdmin";}
+function canViewAllOrders(){return state.role==="admin"||((state.role==="member"||state.role==="memberAdmin")&&!!state.grants.allOrders);}
+function canViewAllCarts(){return state.role==="admin"||((state.role==="member"||state.role==="memberAdmin")&&!!state.grants.allCarts);}
 const activeNames=()=>MEMBERS.filter(m=>m.status==="生效中").map(m=>m.name);
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._timer);t._timer=setTimeout(()=>t.style.display="none",1800);}
 function openModal(html,wide){const m=document.getElementById("modal");m.innerHTML='<button class="modal-close" type="button" title="关闭" onclick="closeModal()">×</button>'+html;m.className="modal"+(wide?" wide":"");document.getElementById("mask").classList.add("open");}
@@ -532,7 +535,7 @@ function renderOrders(){
   const more=document.getElementById("oMore").value;
   const rows=ORDERS.filter(o=>{
     if(state.role==="guest") return false;
-    if(state.role==="member"&&!state.grants.allOrders&&o.user!=="陈艳") return false;
+    if((state.role==="member"||state.role==="memberAdmin")&&!state.grants.allOrders&&o.user!=="陈艳") return false;
     if(state.orderStatus!=="全部订单"&&o.status!==state.orderStatus) return false;
     if(state.buyers.length&&!state.buyers.includes(o.user)) return false;
     if(state.payerApplied.length&&!o.ops.some(x=>x.a==="完成支付"&&state.payerApplied.includes(x.w))) return false;
@@ -586,7 +589,7 @@ function renderCart(){
   const kw=state.cartKwApplied.trim().toLowerCase();
   let shops=CART.map(s=>{
     let items=s.items.slice();
-    if(state.role==="member"&&!state.grants.allCarts) items=items.filter(i=>i.who==="陈艳");
+    if((state.role==="member"||state.role==="memberAdmin")&&!state.grants.allCarts) items=items.filter(i=>i.who==="陈艳");
     if(state.cartApplied.length) items=items.filter(i=>state.cartApplied.includes(i.who));
     if(kw) items=items.filter(i=>i.name.toLowerCase().includes(kw)||i.spec.toLowerCase().includes(kw)||i.maker.toLowerCase().includes(kw));
     return {s:s,items:items};
@@ -649,7 +652,7 @@ function renderMembers(){
   const role=state.role;
   document.getElementById("roleChip").innerHTML = role==="admin"
     ? '<span class="role-chip admin">角色：店长</span>'
-    : role==="member" ? '<span class="role-chip member">角色：店员</span>'
+    : (role==="member"||role==="memberAdmin") ? '<span class="role-chip member">角色：店员</span>'
     : '<span class="role-chip" style="background:#eee;color:#888">角色：未认证用户</span>';
   const certBtn=document.getElementById("certBtn");
   if(role==="guest"){ certBtn.style.display="inline-block"; certBtn.textContent="获取采购权限"; }
@@ -665,7 +668,7 @@ function renderMembers(){
     area.innerHTML=g;
     return;
   }
-  if(state.role==="member"){
+  if(state.role==="member"&&!canManageMembers()){
     area.innerHTML='<div class="mb-block"><h3>成员信息</h3><div style="color:#666;line-height:2">账号昵称：药师20637　姓名：陈艳　手机号：19837220637　状态：生效中</div><div style="color:#999;font-size:13px;margin-top:6px">店员仅可查看自己拥有的功能权限与数据权限，不可邀请、审批或管理其他成员。</div></div>';
     return;
   }
@@ -685,7 +688,11 @@ function drawMemberTable(){
   const list=MEMBERS.filter(m=>(!nick||m.nick.includes(nick))&&(!name||m.name.includes(name))&&(!phone||m.phone.includes(phone))&&(st==="全部"||m.status===st));
   let h='<table class="grid"><thead><tr><th>账号昵称</th><th>姓名</th><th>手机号</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody>';
   list.forEach((m,i)=>{
-    const ops=m.status==="生效中"?'<a data-act="perm" data-i="'+i+'">修改权限</a>　<a data-act="transfer" data-i="'+i+'">转移店长身份</a>　<a data-act="disable" data-i="'+i+'">禁用</a>':'<span style="color:#bbb">已移除</span>';
+    const ops=m.status==="生效中"
+      ? (state.role==="memberAdmin"
+          ? '<a data-act="perm" data-i="'+i+'">修改权限</a>　<a data-act="disable" data-i="'+i+'">禁用</a>'
+          : '<a data-act="perm" data-i="'+i+'">修改权限</a>　<a data-act="transfer" data-i="'+i+'">转移店长身份</a>　<a data-act="disable" data-i="'+i+'">禁用</a>')
+      : '<span style="color:#bbb">已移除</span>';
     h+='<tr><td>'+m.nick+'</td><td>'+m.name+'</td><td>'+m.phone+'</td><td>'+m.status+'</td><td>'+m.time+'</td><td>'+ops+'</td></tr>';
   });
   if(!list.length) h+='<tr><td colspan="6" style="text-align:center;color:#aaa">暂无成员</td></tr>';
@@ -698,8 +705,8 @@ function renderMyPerms(){
     return;
   }
   const isAdmin=state.role==="admin";
-  if(!isAdmin){
-    // 店员仅展示本人已拥有的权限；不展示店长默认列与“修改用户权限”；不提供申请按钮
+  if(!canManageMembers()){
+    // 普通店员仅展示本人已拥有的权限；不展示店长默认列与“修改用户权限”；不提供申请按钮
     const owned=PERMS.filter(p=>p[2]!=="否");
     const shortName={'查看门店所有订单':'查看订单','查看门店全部用户购物车':'查看购物车','申请售后权限':'申请售后'};
     const scope=s=>s.replace(/仅本人订单/g,'仅个人订单').replace(/仅本人购物车/g,'仅个人购物车');
@@ -716,7 +723,7 @@ function renderMyPerms(){
     box.innerHTML=m;
     return;
   }
-  let h='<h3>成员管理与权限清单</h3>'+
+  let h='<h3>'+(state.role==="memberAdmin"?'我的功能权限与数据权限':'成员管理与权限清单')+'</h3>'+
     '<table class="grid"><thead><tr><th>板块</th><th>权限名称</th><th>具体描述</th><th>店员默认</th><th>店长默认</th></tr></thead><tbody>';
   PERMS.forEach(p=>{h+='<tr><td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+p[5]+'</td><td>'+p[2]+'</td><td>'+p[3]+'</td></tr>';});
   h+='</tbody></table>';
@@ -732,6 +739,8 @@ function render(){
     ? "店长视图：我的药师帮内直接展示成员管理（成员列表/修改权限），我的订单默认展示全店成员订单。"
     : state.role==="member"
     ? "店员视图：成员通过采购权限自动加入，仅展示自己的权限，我的订单仅展示本人订单。"
+    : state.role==="memberAdmin"
+    ? "店员（有修改用户权限）：角色为店员，可见成员管理（修改权限/禁用，无转移店长身份），权限清单含“修改用户权限”；订单仅展示本人订单。"
     : "未认证用户视图：尚未加入药店，获取采购权限后即自动成为成员；暂无权限与订单。";
   document.getElementById("searchInput").value = state.page==="orders" ? "1211头孢克肟颗粒 测试" : "999 感冒灵颗粒";
   document.getElementById("hotwords").innerHTML = state.page==="orders"
@@ -875,7 +884,7 @@ document.addEventListener("click",e=>{
     const kw=comboVal("kw").toLowerCase(),store=comboVal("store");
     const rows=ORDERS.filter(o=>{
       if(state.role==="guest")return false;
-      if(state.role==="member"&&o.user!=="陈艳")return false;
+      if((state.role==="member"||state.role==="memberAdmin")&&o.user!=="陈艳")return false;
       if(state.orderStatus!=="全部订单"&&o.status!==state.orderStatus)return false;
       if(state.buyers.length&&!state.buyers.includes(o.user))return false;
       if(kw&&!(o.no.toLowerCase().includes(kw)||o.goods.toLowerCase().includes(kw)))return false;
@@ -903,9 +912,9 @@ document.addEventListener("click",e=>{
   if(act==="audit"){
     const isAdmin=state.role==="admin";
     let list=AUDITS.map((a,i)=>({a:a,i:i}));
-    if(state.role==="member") list=list.filter(x=>x.a.who==="陈艳");
+    if(state.role==="member"||state.role==="memberAdmin") list=list.filter(x=>x.a.who==="陈艳");
     if(state.role==="guest") list=state.guestApply?list.filter(x=>x.a===state.guestApply):[];
-    const title=isAdmin?"审核记录（全店申请与审批）":state.role==="member"?"我的申请与审核记录":"我的加入申请";
+    const title=isAdmin?"审核记录（全店申请与审批）":(state.role==="member"||state.role==="memberAdmin")?"我的申请与审核记录":"我的加入申请";
     let h='<h3>'+title+'</h3><div class="perm-sub">点击记录可查看申请与审核详情；审批结果实时影响成员权限。</div>'+
       '<table class="grid"><thead><tr><th>记录类型</th><th>申请人</th><th>手机号</th><th>申请时间</th><th>状态</th><th>审批人/时间</th><th>审核说明</th><th>操作</th></tr></thead><tbody>';
     list.forEach(({a,i})=>{h+='<tr><td>'+a.type+'</td><td>'+a.who+'</td><td>'+a.phone+'</td><td>'+a.time+'</td><td>'+
