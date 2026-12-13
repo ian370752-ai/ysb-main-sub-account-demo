@@ -146,6 +146,22 @@ body{font:14px/1.5 "Microsoft YaHei","微软雅黑","PingFang SC",-apple-system,
 .os-sf{display:flex;gap:10px;margin-top:14px}
 .os-sf button{flex:1;border:1px solid #ddd;background:#fff;border-radius:18px;padding:8px;font-size:13px;cursor:pointer}
 .os-sf button.on{background:#ff6a00;border-color:#ff6a00;color:#fff}
+.os-combo-wrap{margin:10px 0}
+.os-combo-sel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.os-combo-sel:empty{display:none}
+.os-seltag{display:inline-flex;align-items:center;gap:4px;background:#fff0e5;border:1px solid #ffd0a8;color:#ff6a00;border-radius:12px;padding:3px 8px;font-size:12px}
+.os-seltag b{cursor:pointer;font-weight:400;font-size:15px;line-height:1}
+.os-combo-box{position:relative}
+.os-combo-input{width:100%;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:8px;padding:8px 10px;font-size:13px;outline:none;background:#fafafa}
+.os-combo-input:focus{border-color:#ff9a55;background:#fff}
+.os-combo-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:30;background:#fff;border:1px solid #eee;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-height:168px;overflow:auto}
+.os-combo-list.open{display:block}
+.os-opt{padding:8px 10px;font-size:13px;color:#444;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.os-opt.hi{background:#fff3e8}
+.os-opt.on .os-opt-n{color:#ff6a00;font-weight:600}
+.os-opt .os-opt-a{color:#aaa;font-size:11px}
+.os-opt-empty{padding:14px 10px;text-align:center;color:#aaa;font-size:12px}
+.os-ctip{color:#999;font-size:11px;line-height:1.5;margin-top:2px}
 .pc-apply{margin-left:auto;color:#ff6a00;border:1px solid #ff6a00;border-radius:10px;padding:1px 8px;font-size:11px;cursor:pointer}
 /* 我的药师帮·个人中心 */
 .me-head{background:linear-gradient(135deg,#ff8a1f,#ff5b00);color:#fff;padding:8px 14px 0}
@@ -408,9 +424,31 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
           <div class="os-mask" id="osMask">
             <div class="os-sheet">
               <div class="os-sh">订单筛选 <a data-act="closeOrderFilter">×</a></div>
-              <div class="os-sg"><div class="os-sgt">下单用户</div><div class="os-users" id="osBuyerList"></div></div>
-              <div class="os-sg"><div class="os-sgt">支付用户</div><div class="os-users" id="osPayerList"></div></div>
-              <div class="os-sg"><div class="os-sgt">取消用户</div><div class="os-users" id="osCancelList"></div></div>
+              <div class="os-combo-wrap" data-kind="buyer">
+                <div class="os-sgt">下单用户</div>
+                <div class="os-combo-sel" id="osBuyerSel"></div>
+                <div class="os-combo-box">
+                  <input class="os-combo-input" id="osBuyerInput" data-kind="buyer" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off">
+                  <div class="os-combo-list" id="osBuyerList"></div>
+                </div>
+              </div>
+              <div class="os-combo-wrap" data-kind="payer">
+                <div class="os-sgt">支付用户</div>
+                <div class="os-combo-sel" id="osPayerSel"></div>
+                <div class="os-combo-box">
+                  <input class="os-combo-input" id="osPayerInput" data-kind="payer" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off">
+                  <div class="os-combo-list" id="osPayerList"></div>
+                </div>
+              </div>
+              <div class="os-combo-wrap" data-kind="canceller">
+                <div class="os-sgt">取消用户</div>
+                <div class="os-combo-sel" id="osCancelSel"></div>
+                <div class="os-combo-box">
+                  <input class="os-combo-input" id="osCancelInput" data-kind="canceller" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off">
+                  <div class="os-combo-list" id="osCancelList"></div>
+                </div>
+              </div>
+              <div class="os-ctip">输入关键词实时联想，↑↓ 移动、回车选中；最多展示 8 条，继续输入可缩小范围。</div>
               <div class="os-sf"><button data-act="osReset">重置</button><button class="on" data-act="osApply">确定</button></div>
             </div>
           </div>
@@ -577,7 +615,19 @@ const PERMS=[
   ['售后权限','下载发票','仅本人订单','全门店','可委派','勾选后，该用户可以对该门店下所有订单下载发票'],
   ['授权管理权限','修改用户权限','否','是','可委派','勾选后，该用户可以对该门店下全部用户修改权限']
 ];
-const OS_USERS=['梁颖愉','张明','陈艳','李红','刘芳','赵敏'];
+const OS_USERS=[
+  {n:'梁颖愉',a:'liangyingyu'},{n:'张明',a:'zhangming'},{n:'陈艳',a:'chenyan'},
+  {n:'李红',a:'lihong'},{n:'刘芳',a:'liufang'},{n:'赵敏',a:'zhaomin'},
+  {n:'孙丽',a:'sunli'},{n:'周涛',a:'zhoutao'},{n:'王强',a:'wangqiang'},
+  {n:'吴静',a:'wujing'},{n:'徐强',a:'xuqiang'},{n:'郑娟',a:'zhengjuan'},
+  {n:'何军',a:'hejun'},{n:'黄敏',a:'huangmin'},{n:'林峰',a:'linfeng'},
+  {n:'赵磊',a:'zhaolei'},{n:'刘洋',a:'liuyang'},{n:'陈静',a:'chenjing'}
+];
+const OS_CFG={
+  buyer:{sel:'osBuyerSel',list:'osBuyerList',txt:'osBuyerTxt',input:'osBuyerInput'},
+  payer:{sel:'osPayerSel',list:'osPayerList',txt:'osPayerTxt',input:'osPayerInput'},
+  canceller:{sel:'osCancelSel',list:'osCancelList',txt:'osCancelTxt',input:'osCancelInput'}
+};
 const SHOPS=[
   {name:'苍城镇联和村委会卫生站',members:MEMBERS},
   {name:'好了诊所',members:[
@@ -599,7 +649,7 @@ const SHOPS=[
     {nick:'药师22018',name:'唐玲',phone:'18802216644',status:'已移除',time:'2023-10-12'}]}
 ];
 function curShop(){return SHOPS[state.shop]||SHOPS[0];}
-const state={shop:0,page:'cart',role:'admin',grants:{},cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]}};
+const state={shop:0,page:'cart',role:'admin',grants:{},cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]},osCombo:{buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}}};
 function isChecked(k){return state.checked[k]!==false;}
 function canViewAllOrders(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allOrders);}
 function canViewAllCarts(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allCarts);}
@@ -745,13 +795,34 @@ function renderOrderSearch(){
   const fb=document.getElementById('osFilterbar');if(fb)fb.style.display=canViewAllOrders()?'':'none';
   const shopList=document.getElementById('osShopList');
   if(shopList)shopList.innerHTML=SHOPS.map((sp,i)=>'<div class="os-row'+(i===state.shop?' cur':'')+'" data-act="pickShop" data-i="'+i+'">'+sp.name+(i===state.shop?'<span class="tag">当前药店</span>':'')+'</div>').join('');
-  const cfg=[['buyer','osBuyerList','osBuyerTxt'],['payer','osPayerList','osPayerTxt'],['canceller','osCancelList','osCancelTxt']];
-  cfg.forEach(([kind,listId,txtId])=>{
-    const list=document.getElementById(listId);if(!list)return;
-    list.innerHTML=OS_USERS.map(u=>'<span class="os-user'+(state.osDraft[kind].includes(u)?' on':'')+'" data-act="osPick" data-kind="'+kind+'" data-user="'+u+'">'+u+'</span>').join('');
-    const applied=state.osApplied[kind],txt=document.getElementById(txtId);
-    if(txt)txt.textContent=applied.length?(applied.length===1?applied[0]:applied.length+'人'):'全部';
-  });
+  Object.keys(OS_CFG).forEach(kind=>{renderOsCombo(kind);});
+}
+function osMatchUsers(kind){
+  const c=state.osCombo[kind];if(!c)return [];
+  const q=(c.q||'').trim().toLowerCase();
+  if(!q)return [];
+  const picked=state.osDraft[kind]||[];
+  return OS_USERS.filter(u=>!picked.includes(u.n)&&(
+    u.n.toLowerCase().includes(q)||u.a.toLowerCase().includes(q)||pinyinOf(u.n).includes(q)
+  )).slice(0,8);
+}
+function pinyinOf(name){
+  const map={'梁':'liang','颖':'ying','愉':'yu','张':'zhang','明':'ming','陈':'chen','艳':'yan','李':'li','红':'hong','刘':'liu','芳':'fang','赵':'zhao','敏':'min','孙':'sun','丽':'li','周':'zhou','涛':'tao','王':'wang','强':'qiang','吴':'wu','静':'jing','徐':'xu','郑':'zheng','娟':'juan','何':'he','军':'jun','黄':'huang','林':'lin','峰':'feng','磊':'lei','洋':'yang'};
+  return name.split('').map(ch=>map[ch]||'').join('').toLowerCase();
+}
+function renderOsCombo(kind){
+  const cfg=OS_CFG[kind],c=state.osCombo[kind];if(!cfg||!c)return;
+  const sel=document.getElementById(cfg.sel);
+  if(sel)sel.innerHTML=(state.osDraft[kind]||[]).map(u=>'<span class="os-seltag">'+u+' <b data-act="osRemove" data-kind="'+kind+'" data-n="'+u+'">×</b></span>').join('');
+  const input=document.getElementById(cfg.input);
+  if(input&&document.activeElement!==input)input.value=c.q||'';
+  const list=document.getElementById(cfg.list);
+  if(!list)return;
+  list.classList.toggle('open',!!c.open);
+  if(!c.open){list.innerHTML='';return;}
+  const matched=osMatchUsers(kind);
+  if(!matched.length){list.innerHTML='<div class="os-opt-empty">未找到匹配的用户</div>';return;}
+  list.innerHTML=matched.map((u,i)=>'<div class="os-opt'+(i===c.hi?' hi':'')+'" data-act="osPickCombo" data-kind="'+kind+'" data-n="'+u.n+'"><span class="os-opt-n">'+u.n+'</span><span class="os-opt-a">'+u.a+'</span></div>').join('');
 }
 function renderShopNames(){
   const name=curShop().name;
@@ -840,6 +911,27 @@ function renderSheet(){
 document.getElementById('pageSeg').onclick=e=>{const b=e.target.closest('button[data-page]');if(!b)return;state.page=b.dataset.page;render();};
 document.getElementById('roleSeg').onclick=e=>{const b=e.target.closest('button[data-role]');if(!b)return;state.role=b.dataset.role;state.grants={};state.cartApplied=[];state.cartDraft=[];render();};
 document.getElementById('orderTabs').onclick=e=>{const a=e.target.closest('a[data-st]');if(!a)return;state.orderStatus=a.dataset.st;document.querySelectorAll('#orderTabs a').forEach(x=>x.classList.toggle('cur',x===a));renderOrders();};
+document.addEventListener('input',e=>{
+  const inp=e.target.closest('.os-combo-input');if(!inp)return;
+  const k=inp.dataset.kind,c=state.osCombo[k];if(!c)return;
+  c.q=inp.value;c.hi=-1;c.open=!!c.q.trim();renderOsCombo(k);
+});
+document.addEventListener('keydown',e=>{
+  const inp=e.target.closest('.os-combo-input');if(!inp)return;
+  const k=inp.dataset.kind,c=state.osCombo[k];if(!c||!c.open)return;
+  const matched=osMatchUsers(k);
+  if(e.key==='ArrowDown'){e.preventDefault();if(matched.length)c.hi=(c.hi+1)%matched.length;renderOsCombo(k);}
+  else if(e.key==='ArrowUp'){e.preventDefault();if(matched.length)c.hi=(c.hi-1+matched.length)%matched.length;renderOsCombo(k);}
+  else if(e.key==='Enter'){
+    e.preventDefault();
+    if(matched.length){
+      const u=matched[c.hi>=0?c.hi:0].n;
+      if(!state.osDraft[k].includes(u))state.osDraft[k].push(u);
+      c.q='';c.hi=-1;c.open=false;inp.value='';renderOsCombo(k);
+    }
+  }
+  else if(e.key==='Escape'){c.open=false;renderOsCombo(k);}
+});
 document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeModal();};
 document.addEventListener('click',e=>{
   const mt=e.target.closest('[data-mt]');
@@ -888,14 +980,25 @@ document.addEventListener('click',e=>{
   if(act==='openOrderSearch'){state.page='orderSearch';render();return;}
   if(act==='osSearch'){toast('已按“'+(document.getElementById('osQuery')?.value||'全部')+'”搜索订单（Demo）');return;}
   if(act==='osChip'){el.classList.toggle('on');return;}
-  if(act==='openOrderFilter'){state.osDraft=Object.fromEntries(Object.entries(state.osApplied).map(([k,v])=>[k,v.slice()]));renderOrderSearch();document.getElementById('osMask').classList.add('open');return;}
-  if(act==='closeOrderFilter'){document.getElementById('osMask').classList.remove('open');return;}
-  if(act==='osPick'){
-    const k=el.dataset.kind,u=el.dataset.user,arr=state.osDraft[k];
-    state.osDraft[k]=arr.includes(u)?arr.filter(x=>x!==u):arr.concat(u);
+  if(act==='openOrderFilter'){
+    state.osDraft=Object.fromEntries(Object.entries(state.osApplied).map(([k,v])=>[k,v.slice()]));
+    state.osCombo={buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}};
+    renderOrderSearch();document.getElementById('osMask').classList.add('open');return;
+  }
+  if(act==='closeOrderFilter'){Object.keys(state.osCombo).forEach(k=>state.osCombo[k].open=false);document.getElementById('osMask').classList.remove('open');return;}
+  if(act==='osPickCombo'||act==='osRemove'){
+    const k=el.dataset.kind,u=el.dataset.n;
+    if(act==='osRemove'){state.osDraft[k]=state.osDraft[k].filter(x=>x!==u);}
+    else if(!state.osDraft[k].includes(u)){state.osDraft[k].push(u);}
+    state.osCombo[k].q='';state.osCombo[k].hi=-1;state.osCombo[k].open=false;
+    const cfg=OS_CFG[k],inp=document.getElementById(cfg.input);if(inp)inp.value='';
+    renderOsCombo(k);return;
+  }
+  if(act==='osReset'){
+    state.osDraft={buyer:[],payer:[],canceller:[]};state.osApplied={buyer:[],payer:[],canceller:[]};
+    state.osCombo={buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}};
     renderOrderSearch();return;
   }
-  if(act==='osReset'){state.osDraft={buyer:[],payer:[],canceller:[]};state.osApplied={buyer:[],payer:[],canceller:[]};renderOrderSearch();return;}
   if(act==='osApply'){
     state.osApplied=Object.fromEntries(Object.entries(state.osDraft).map(([k,v])=>[k,v.slice()]));
     document.getElementById('osMask').classList.remove('open');renderOrderSearch();
