@@ -162,6 +162,19 @@ body{font:14px/1.5 "Microsoft YaHei","微软雅黑","PingFang SC",-apple-system,
 .os-opt .os-opt-a{color:#aaa;font-size:11px}
 .os-opt-empty{padding:14px 10px;text-align:center;color:#aaa;font-size:12px}
 .os-ctip{color:#999;font-size:11px;line-height:1.5;margin-top:2px}
+.os-picksec .os-pick-input{width:100%;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:8px;padding:8px 10px;font-size:13px;outline:none;background:#fafafa;margin:2px 0 6px}
+.os-picksec .os-pick-input:focus{border-color:#ff9a55;background:#fff}
+.os-pick-box{position:relative}
+.os-pick-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:40;background:#fff;border:1px solid #eee;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-height:168px;overflow:auto}
+.os-pick-list.open{display:block}
+.os-pick-opt{padding:8px 10px;font-size:13px;color:#444;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.os-pick-opt.hi{background:#fff3e8}
+.os-pick-opt.on{color:#ff6a00;font-weight:600}
+.os-pick-opt .a{color:#aaa;font-size:11px}
+.os-pick-empty{padding:14px 10px;text-align:center;color:#aaa;font-size:12px}
+.os-pick-opts{display:flex;flex-wrap:wrap;gap:8px}
+.os-pick-opt-chip{border:1px solid #e5e5e5;background:#fff;border-radius:14px;padding:5px 11px;font-size:12px;color:#666;cursor:pointer}
+.os-pick-opt-chip.on{background:#fff0e5;border-color:#ff9a55;color:#ff6a00}
 .pc-apply{margin-left:auto;color:#ff6a00;border:1px solid #ff6a00;border-radius:10px;padding:1px 8px;font-size:11px;cursor:pointer}
 /* 我的药师帮·个人中心 */
 .me-head{background:linear-gradient(135deg,#ff8a1f,#ff5b00);color:#fff;padding:8px 14px 0}
@@ -400,11 +413,6 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
                 <div class="os-chip" data-act="osChip">有电子发票</div><div class="os-chip" data-act="osChip">需补传证件</div><div class="os-chip" data-act="osChip">含特殊药品</div>
                 <div class="os-chip" data-act="osChip">无电子发票</div><div class="os-chip" data-act="osChip">部分退款</div><div class="os-chip" data-act="osChip">整单退款</div>
               </div>
-              <div class="os-filterbar" id="osFilterbar">
-                <button data-act="openOrderFilter">下单用户 <b id="osBuyerTxt">全部</b> ▾</button>
-                <button data-act="openOrderFilter">支付用户 <b id="osPayerTxt">全部</b> ▾</button>
-                <button data-act="openOrderFilter">取消用户 <b id="osCancelTxt">全部</b> ▾</button>
-              </div>
             </div>
             <div class="os-sec">
               <h4>选择药店查看订单</h4>
@@ -419,6 +427,24 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
               <div class="os-row">一心药房旗舰店</div>
               <div class="os-row">药中缘旗舰店</div>
               <div class="os-row">药小豆旗舰店</div>
+            </div>
+            <div class="os-sec os-picksec" data-kind="buyer">
+              <h4>选择下单用户查看订单</h4>
+              <div class="os-pick-box"><input class="os-pick-input" data-kind="buyer" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off"><div class="os-pick-list" id="ugBuyerList"></div></div>
+              <div class="os-pick-opts" id="ugBuyerOpts"></div>
+              <button class="op-more-m" data-act="ugMore" data-kind="buyer">更多 ⌄</button>
+            </div>
+            <div class="os-sec os-picksec" data-kind="payer">
+              <h4>选择支付用户查看订单</h4>
+              <div class="os-pick-box"><input class="os-pick-input" data-kind="payer" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off"><div class="os-pick-list" id="ugPayerList"></div></div>
+              <div class="os-pick-opts" id="ugPayerOpts"></div>
+              <button class="op-more-m" data-act="ugMore" data-kind="payer">更多 ⌄</button>
+            </div>
+            <div class="os-sec os-picksec" data-kind="canceller">
+              <h4>选择取消用户查看订单</h4>
+              <div class="os-pick-box"><input class="os-pick-input" data-kind="canceller" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off"><div class="os-pick-list" id="ugCancelList"></div></div>
+              <div class="os-pick-opts" id="ugCancelOpts"></div>
+              <button class="op-more-m" data-act="ugMore" data-kind="canceller">更多 ⌄</button>
             </div>
           </div>
           <div class="os-mask" id="osMask">
@@ -649,7 +675,7 @@ const SHOPS=[
     {nick:'药师22018',name:'唐玲',phone:'18802216644',status:'已移除',time:'2023-10-12'}]}
 ];
 function curShop(){return SHOPS[state.shop]||SHOPS[0];}
-const state={shop:0,page:'cart',role:'admin',grants:{},cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]},osCombo:{buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}}};
+const state={shop:0,page:'cart',role:'admin',grants:{},cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]},osCombo:{buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}},ug:{buyer:{more:false,q:'',hi:-1,open:false,sel:''},payer:{more:false,q:'',hi:-1,open:false,sel:''},canceller:{more:false,q:'',hi:-1,open:false,sel:''}}};
 function isChecked(k){return state.checked[k]!==false;}
 function canViewAllOrders(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allOrders);}
 function canViewAllCarts(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allCarts);}
@@ -792,10 +818,10 @@ function renderMember(){
   area.innerHTML=h;
 }
 function renderOrderSearch(){
-  const fb=document.getElementById('osFilterbar');if(fb)fb.style.display=canViewAllOrders()?'':'none';
+  document.querySelectorAll('.os-picksec').forEach(el=>el.style.display=canViewAllOrders()?'':'none');
   const shopList=document.getElementById('osShopList');
   if(shopList)shopList.innerHTML=SHOPS.map((sp,i)=>'<div class="os-row'+(i===state.shop?' cur':'')+'" data-act="pickShop" data-i="'+i+'">'+sp.name+(i===state.shop?'<span class="tag">当前药店</span>':'')+'</div>').join('');
-  Object.keys(OS_CFG).forEach(kind=>{renderOsCombo(kind);});
+  Object.keys(OS_CFG).forEach(kind=>{renderUg(kind);});
 }
 function osMatchUsers(kind){
   const c=state.osCombo[kind];if(!c)return [];
@@ -823,6 +849,30 @@ function renderOsCombo(kind){
   const matched=osMatchUsers(kind);
   if(!matched.length){list.innerHTML='<div class="os-opt-empty">未找到匹配的用户</div>';return;}
   list.innerHTML=matched.map((u,i)=>'<div class="os-opt'+(i===c.hi?' hi':'')+'" data-act="osPickCombo" data-kind="'+kind+'" data-n="'+u.n+'"><span class="os-opt-n">'+u.n+'</span><span class="os-opt-a">'+u.a+'</span></div>').join('');
+}
+function ugMatch(kind){
+  const c=state.ug[kind];if(!c)return [];
+  const q=(c.q||'').trim().toLowerCase();if(!q)return [];
+  return OS_USERS.filter(u=>u.n.toLowerCase().includes(q)||u.a.toLowerCase().includes(q)||pinyinOf(u.n).includes(q)).slice(0,8);
+}
+function renderUg(kind){
+  const c=state.ug[kind];if(!c)return;
+  const listId={buyer:'ugBuyerList',payer:'ugPayerList',canceller:'ugCancelList'}[kind];
+  const optsId={buyer:'ugBuyerOpts',payer:'ugPayerOpts',canceller:'ugCancelOpts'}[kind];
+  const shown=c.more?OS_USERS:OS_USERS.slice(0,5);
+  const opts=document.getElementById(optsId);
+  if(opts)opts.innerHTML=shown.map(u=>'<span class="os-pick-opt-chip'+(c.sel===u.n?' on':'')+'" data-act="ugPick" data-kind="'+kind+'" data-n="'+u.n+'">'+u.n+'</span>').join('');
+  const moreBtn=document.querySelector('.os-picksec[data-kind="'+kind+'"] [data-act="ugMore"]');
+  if(moreBtn)moreBtn.textContent=c.more?'收起 ⌃':'更多 ⌄';
+  const input=document.querySelector('.os-picksec[data-kind="'+kind+'"] .os-pick-input');
+  if(input&&document.activeElement!==input)input.value=c.q||'';
+  const list=document.getElementById(listId);
+  if(!list)return;
+  list.classList.toggle('open',!!c.open);
+  if(!c.open){list.innerHTML='';return;}
+  const matched=ugMatch(kind);
+  if(!matched.length){list.innerHTML='<div class="os-pick-empty">未找到匹配的用户</div>';return;}
+  list.innerHTML=matched.map((u,i)=>'<div class="os-pick-opt'+(i===c.hi?' hi':'')+(c.sel===u.n?' on':'')+'" data-act="ugPick" data-kind="'+kind+'" data-n="'+u.n+'"><span>'+u.n+'</span><span class="a">'+u.a+'</span></div>').join('');
 }
 function renderShopNames(){
   const name=curShop().name;
@@ -912,25 +962,43 @@ document.getElementById('pageSeg').onclick=e=>{const b=e.target.closest('button[
 document.getElementById('roleSeg').onclick=e=>{const b=e.target.closest('button[data-role]');if(!b)return;state.role=b.dataset.role;state.grants={};state.cartApplied=[];state.cartDraft=[];render();};
 document.getElementById('orderTabs').onclick=e=>{const a=e.target.closest('a[data-st]');if(!a)return;state.orderStatus=a.dataset.st;document.querySelectorAll('#orderTabs a').forEach(x=>x.classList.toggle('cur',x===a));renderOrders();};
 document.addEventListener('input',e=>{
-  const inp=e.target.closest('.os-combo-input');if(!inp)return;
-  const k=inp.dataset.kind,c=state.osCombo[k];if(!c)return;
-  c.q=inp.value;c.hi=-1;c.open=!!c.q.trim();renderOsCombo(k);
+  const inp=e.target.closest('.os-combo-input');
+  if(inp){const k=inp.dataset.kind,c=state.osCombo[k];if(!c)return;c.q=inp.value;c.hi=-1;c.open=!!c.q.trim();renderOsCombo(k);return;}
+  const ugInp=e.target.closest('.os-pick-input');
+  if(ugInp){const k=ugInp.dataset.kind,c=state.ug[k];if(!c)return;c.q=ugInp.value;c.hi=-1;c.open=!!c.q.trim();renderUg(k);return;}
 });
 document.addEventListener('keydown',e=>{
-  const inp=e.target.closest('.os-combo-input');if(!inp)return;
-  const k=inp.dataset.kind,c=state.osCombo[k];if(!c||!c.open)return;
-  const matched=osMatchUsers(k);
-  if(e.key==='ArrowDown'){e.preventDefault();if(matched.length)c.hi=(c.hi+1)%matched.length;renderOsCombo(k);}
-  else if(e.key==='ArrowUp'){e.preventDefault();if(matched.length)c.hi=(c.hi-1+matched.length)%matched.length;renderOsCombo(k);}
-  else if(e.key==='Enter'){
-    e.preventDefault();
-    if(matched.length){
-      const u=matched[c.hi>=0?c.hi:0].n;
-      if(!state.osDraft[k].includes(u))state.osDraft[k].push(u);
-      c.q='';c.hi=-1;c.open=false;inp.value='';renderOsCombo(k);
+  const inp=e.target.closest('.os-combo-input');
+  if(inp){
+    const k=inp.dataset.kind,c=state.osCombo[k];if(!c||!c.open)return;
+    const matched=osMatchUsers(k);
+    if(e.key==='ArrowDown'){e.preventDefault();if(matched.length)c.hi=(c.hi+1)%matched.length;renderOsCombo(k);}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(matched.length)c.hi=(c.hi-1+matched.length)%matched.length;renderOsCombo(k);}
+    else if(e.key==='Enter'){
+      e.preventDefault();
+      if(matched.length){
+        const u=matched[c.hi>=0?c.hi:0].n;
+        if(!state.osDraft[k].includes(u))state.osDraft[k].push(u);
+        c.q='';c.hi=-1;c.open=false;inp.value='';renderOsCombo(k);
+      }
     }
+    else if(e.key==='Escape'){c.open=false;renderOsCombo(k);}
+    return;
   }
-  else if(e.key==='Escape'){c.open=false;renderOsCombo(k);}
+  const ugInp=e.target.closest('.os-pick-input');
+  if(ugInp){
+    const k=ugInp.dataset.kind,c=state.ug[k];if(!c||!c.open)return;
+    const matched=ugMatch(k);
+    if(e.key==='ArrowDown'){e.preventDefault();if(matched.length)c.hi=(c.hi+1)%matched.length;renderUg(k);}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(matched.length)c.hi=(c.hi-1+matched.length)%matched.length;renderUg(k);}
+    else if(e.key==='Enter'){
+      e.preventDefault();
+      if(matched.length){
+        c.sel=matched[c.hi>=0?c.hi:0].n;c.q='';c.hi=-1;c.open=false;ugInp.value='';renderUg(k);
+      }
+    }
+    else if(e.key==='Escape'){c.open=false;renderUg(k);}
+  }
 });
 document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeModal();};
 document.addEventListener('click',e=>{
@@ -998,6 +1066,15 @@ document.addEventListener('click',e=>{
     state.osDraft={buyer:[],payer:[],canceller:[]};state.osApplied={buyer:[],payer:[],canceller:[]};
     state.osCombo={buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}};
     renderOrderSearch();return;
+  }
+  if(act==='ugMore'){
+    const k=el.dataset.kind,c=state.ug[k];c.more=!c.more;renderUg(k);return;
+  }
+  if(act==='ugPick'){
+    const k=el.dataset.kind,u=el.dataset.n,c=state.ug[k];
+    c.sel=(c.sel===u?'':u);c.q='';c.hi=-1;c.open=false;
+    const input=document.querySelector('.os-picksec[data-kind="'+k+'"] .os-pick-input');if(input)input.value='';
+    renderUg(k);return;
   }
   if(act==='osApply'){
     state.osApplied=Object.fromEntries(Object.entries(state.osDraft).map(([k,v])=>[k,v.slice()]));
