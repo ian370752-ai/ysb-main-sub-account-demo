@@ -699,17 +699,18 @@ function renderMyPerms(){
   }
   const isAdmin=state.role==="admin";
   if(!isAdmin){
-    // 店员仅展示本人已拥有的权限；不展示店长默认列与“修改用户权限”
+    // 店员仅展示本人已拥有的权限；不展示店长默认列与“修改用户权限”；不提供申请按钮
     const owned=PERMS.filter(p=>p[2]!=="否");
     const shortName={'查看门店所有订单':'查看订单','查看门店全部用户购物车':'查看购物车','申请售后权限':'申请售后'};
+    const scope=s=>s.replace(/仅本人订单/g,'仅个人订单').replace(/仅本人购物车/g,'仅个人购物车');
     let m='<h3>我的功能权限与数据权限</h3>'+
       '<table class="grid"><thead><tr><th>板块</th><th>权限名称</th><th>我的权限范围</th><th>可申请权限</th></tr></thead><tbody>';
     owned.forEach(p=>{
       const apply='可以向店长申请该权限，通过申请后'+p[5].replace(/^勾选后，该用户/,'');
-      let btn='';
-      if(p[1]==='查看门店所有订单') btn=state.grants.allOrders?'<span style="color:#2a9d4b">已获得</span>':'<a class="btn-o" style="padding:2px 8px;height:auto" data-act="applyPerm" data-k="allOrders">申请</a>';
-      else if(p[1]==='查看门店全部用户购物车') btn=state.grants.allCarts?'<span style="color:#2a9d4b">已获得</span>':'<a class="btn-o" style="padding:2px 8px;height:auto" data-act="applyPerm" data-k="allCarts">申请</a>';
-      m+='<tr><td>'+p[0]+'</td><td>'+(shortName[p[1]]||p[1])+'</td><td>'+p[2]+'</td><td>'+apply+'　'+btn+'</td></tr>';
+      let got='';
+      if(p[1]==='查看门店所有订单'&&state.grants.allOrders) got='<span style="color:#2a9d4b">（已获得）</span>';
+      else if(p[1]==='查看门店全部用户购物车'&&state.grants.allCarts) got='<span style="color:#2a9d4b">（已获得）</span>';
+      m+='<tr><td>'+p[0]+'</td><td>'+(shortName[p[1]]||p[1])+'</td><td>'+scope(p[2])+'</td><td>'+apply+got+'</td></tr>';
     });
     m+='</tbody></table>';
     box.innerHTML=m;

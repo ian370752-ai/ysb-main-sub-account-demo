@@ -696,13 +696,22 @@ function renderMember(){
   }
   if(state.memberTab==='perms'||role==='member'){
     const list=role==='admin'?PERMS:PERMS.filter(p=>p[2]!=='否');
+    const shortName={'查看门店所有订单':'查看订单','查看门店全部用户购物车':'查看购物车','申请售后权限':'申请售后'};
+    const scope=s=>s.replace(/仅本人订单/g,'仅个人订单').replace(/仅本人购物车/g,'仅个人购物车');
     h+='<div class="perm-tip-m">权限说明：可分配的权限及店员、店长默认权限如下。</div>'+
       '<div class="mem-list">'+list.map(p=>{
-        let btn='';
-        if(role==='member'&&p[1]==='查看门店所有订单') btn=state.grants.allOrders?'<span style="color:#2a9d4b">已获得</span>':'<a class="pc-apply" data-act="applyPerm" data-k="allOrders">申请</a>';
-        else if(role==='member'&&p[1]==='查看门店全部用户购物车') btn=state.grants.allCarts?'<span style="color:#2a9d4b">已获得</span>':'<a class="pc-apply" data-act="applyPerm" data-k="allCarts">申请</a>';
+        if(role==='member'){
+          const apply='可以向店长申请该权限，通过申请后'+p[5].replace(/^勾选后，该用户/,'');
+          let got='';
+          if(p[1]==='查看门店所有订单'&&state.grants.allOrders) got='<span style="color:#2a9d4b">（已获得）</span>';
+          else if(p[1]==='查看门店全部用户购物车'&&state.grants.allCarts) got='<span style="color:#2a9d4b">（已获得）</span>';
+          return '<div class="mem-card perm-card">'+
+            '<div class="pc-l1" style="font-weight:400;color:#333">板块：<span class="b">'+p[0]+'</span>；权限名称：'+(shortName[p[1]]||p[1])+'</div>'+
+            '<div class="pc-l2">我的权限范围：'+scope(p[2])+'</div>'+
+            '<div class="pc-l3">'+apply+got+'</div></div>';
+        }
         return '<div class="mem-card perm-card">'+
-        '<div class="pc-l1"><span class="b">'+p[0]+'</span>'+p[1]+btn+'</div>'+
+        '<div class="pc-l1"><span class="b">'+p[0]+'</span>'+p[1]+'</div>'+
         '<div class="pc-l2">'+p[5]+'</div>'+
         '<div class="pc-l3">店员：'+p[2]+'</div>'+
         '<div class="pc-l4">店长默认：'+p[3]+'</div></div>';
