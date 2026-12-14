@@ -257,7 +257,7 @@ table.cart .col-op{width:70px;text-align:center}
 
 <div class="topbar">
   <div class="tb-left"><span>🏠 药师帮首页</span><span>演示账号 ▾</span><span>退出</span></div>
-  <div class="tb-right"><span>我的药师帮</span><span>领券中心</span><span>我的订单</span><span>我的账单</span><span>检验报告</span><span>帮助中心</span></div>
+  <div class="tb-right"><span>我的药师帮</span><span>领券中心</span><span>我的订单</span><span>我的账单</span><span data-act="pcInbox" style="cursor:pointer;color:#ff6a00">客服消息<i id="pcMsgDot" style="display:none;font-style:normal;color:#fff;background:#ff4400;border-radius:8px;padding:0 5px;margin-left:3px;font-size:11px">1</i></span><span>检验报告</span><span>帮助中心</span></div>
 </div>
 
 <header class="site-header">
@@ -440,7 +440,8 @@ const CART=[
    items:[{name:"可乐必妥 左氧氟沙星片",spec:"0.5g*4片",maker:"北京吉洛华制药有限公司",code:"XJ01MA274AA001002100226",price:"33.12",valid:"2026-08-17",prod:"2026-08-08",qty:1,limit:"",amount:"33.12",who:"陈艳",at:"2026-12-10 09:26",img:"🧴",
      adds:[{w:"陈艳",t:"2026-12-10 09:26"}]}]}
 ];
-const state={page:"home",role:"admin",orderStatus:"全部订单",grants:{},buyers:[],buyerDraft:[],payerDraft:[],payerApplied:[],cancelDraft:[],cancelApplied:[],cartDraft:[],cartApplied:[],cartKwApplied:"",cartCollapsed:{},guestApply:null,shopHasLeader:true};
+const state={page:"home",role:"admin",orderStatus:"全部订单",grants:{},buyers:[],buyerDraft:[],payerDraft:[],payerApplied:[],cancelDraft:[],cancelApplied:[],cartDraft:[],cartApplied:[],cartKwApplied:"",cartCollapsed:{},guestApply:null,shopHasLeader:true,leaderIdx:1,transfer:null};
+function curLeaderName(){const m=MEMBERS[state.leaderIdx]||MEMBERS[1];return m?m.name:'张明';}
 function isAdminRole(){return state.role==="admin";}
 function canManageMembers(){return state.role==="admin"||state.role==="memberAdmin";}
 function canViewAllOrders(){return state.role==="admin"||((state.role==="member"||state.role==="memberAdmin")&&!!state.grants.allOrders);}
@@ -721,12 +722,17 @@ function drawMemberTable(){
   const list=MEMBERS.filter(m=>(!nick||m.nick.includes(nick))&&(!name||m.name.includes(name))&&(!phone||m.phone.includes(phone))&&(st==="全部"||m.status===st));
   let h='<table class="grid"><thead><tr><th>账号昵称</th><th>姓名</th><th>手机号</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody>';
   list.forEach((m,i)=>{
-    const ops=m.status==="生效中"
-      ? (state.role==="memberAdmin"
-          ? '<a data-act="perm" data-i="'+i+'">修改权限</a>'
-          : '<a data-act="perm" data-i="'+i+'">修改权限</a>　<a data-act="transfer" data-i="'+i+'">转移店长身份</a>')
-      : '<span style="color:#bbb">已移除</span>';
-    h+='<tr><td>'+m.nick+'</td><td>'+m.name+'</td><td>'+m.phone+'</td><td>'+m.status+'</td><td>'+m.time+'</td><td>'+ops+'</td></tr>';
+    const pending=state.transfer&&state.transfer.toIndex===i&&state.transfer.status==="pending";
+    const isLeader=state.leaderIdx===i;
+    let ops='<span style="color:#bbb">已移除</span>';
+    if(m.status==="生效中"){
+      if(state.role==="memberAdmin") ops='<a data-act="perm" data-i="'+i+'">修改权限</a>';
+      else if(pending) ops='<span style="color:#ff6a00">正在转移店长</span>　<a data-act="transferCancel">撤回</a>';
+      else if(isLeader) ops='<a data-act="perm" data-i="'+i+'">修改权限</a>　<span style="color:#bbb">现任店长</span>';
+      else ops='<a data-act="perm" data-i="'+i+'">修改权限</a>　<a data-act="transfer" data-i="'+i+'">转移店长身份</a>';
+    }
+    const mark=isLeader?' <span style="font-size:12px;color:#ff6a00">（现任店长）</span>':'';
+    h+='<tr><td>'+m.nick+'</td><td>'+m.name+mark+'</td><td>'+m.phone+'</td><td>'+m.status+'</td><td>'+m.time+'</td><td>'+ops+'</td></tr>';
   });
   if(!list.length) h+='<tr><td colspan="6" style="text-align:center;color:#aaa">暂无成员</td></tr>';
   box.innerHTML=h+'</tbody></table>';
@@ -775,6 +781,7 @@ function render(){
     : state.role==="memberAdmin"
     ? "店员（有修改用户权限）：角色为店员，可见成员管理（仅修改权限，无转移店长身份、无禁用），权限清单含“修改用户权限”；订单仅展示本人订单。"
     : "未认证用户视图：尚未加入药店，获取采购权限后即自动成为成员；暂无权限与订单。";
+  const pcDot=document.getElementById("pcMsgDot");if(pcDot)pcDot.style.display=state.transfer&&state.transfer.status==="pending"?"inline":"none";
   document.getElementById("searchInput").value = state.page==="orders" ? "1211头孢克肟颗粒 测试" : "999 感冒灵颗粒";
   document.getElementById("hotwords").innerHTML = state.page==="orders"
     ? "<span>1211头孢克肟颗粒 测试</span><span>诊所常备</span><span>云闪付专享</span><span>买满即送</span><span>套餐组合</span><span>乐药网</span><span>阿莫西林胶囊</span>"
@@ -830,6 +837,22 @@ document.getElementById("leaderSeg").onclick=e=>{const b=e.target.closest("butto
 document.getElementById("roleSeg").onclick=e=>{const b=e.target.closest("button[data-role]");if(!b)return;state.role=b.dataset.role;state.grants={};state.buyers=[];state.buyerDraft=[];state.payerDraft=[];state.payerApplied=[];state.cancelDraft=[];state.cancelApplied=[];state.cartDraft=[];state.cartApplied=[];state.cartKwApplied="";state.cartCollapsed={};syncMComboUI();render();};
 document.getElementById("orderTabs").onclick=e=>{const a=e.target.closest("a[data-status]");if(!a)return;state.orderStatus=a.dataset.status;document.querySelectorAll("#orderTabs a").forEach(x=>x.classList.toggle("cur",x===a));renderOrders();};
 document.getElementById("mask").onclick=e=>{if(e.target.id==="mask")closeModal();};
+function openPcInbox(){
+  const t=state.transfer;
+  let body='<h3>客服消息</h3>';
+  if(!t) body+='<div style="line-height:2;color:#999;padding:10px 0">暂无新消息</div>';
+  else if(t.status==="pending") body+='<div style="border:1px solid #eee;border-radius:6px;padding:14px;line-height:2;color:#555">'+
+    '<div style="font-weight:700;color:#333">店长转移邀请</div>'+
+    '<div>来自：<b>'+t.from+'</b>　门店：'+t.shop+'</div>'+
+    '<div>目标成员：<b style="color:#ff6a00">'+t.toName+'</b>　发送时间：'+t.at+'</div>'+
+    '<div>对方邀请您成为该门店店长，请在完成实名认证后确认是否接受。</div>'+
+    '<div class="mfoot" style="margin-top:10px"><button class="btn-g" data-act="transferReject">拒绝</button><button class="btn-o" data-act="transferAccept">接受</button></div></div>';
+  else body+='<div style="border:1px solid #eee;border-radius:6px;padding:14px;line-height:2;color:#555">'+
+    '<div style="font-weight:700;color:#333">店长转移邀请（'+(t.status==="accepted"?"已接受":"已拒绝")+'）</div>'+
+    '<div>来自：'+t.from+'　门店：'+t.shop+'　目标成员：'+t.toName+'</div>'+
+    '<div>'+(t.status==="accepted"?'已接受，'+t.toName+'已成为现任店长。':'已拒绝，转移流程结束，原店长继续有效。')+'</div></div>';
+  openModal(body+'<div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>');
+}
 document.addEventListener("click",e=>{
   const go=e.target.closest("[data-page-go]");
   if(go){state.page=go.dataset.pageGo;render();return;}
@@ -848,10 +871,10 @@ document.addEventListener("click",e=>{
     if(state.role==="guest"){ openApplyModal(); return; }
     const has=state.shopHasLeader;
     const body=has
-      ? '<div style="line-height:2;color:#555">当前门店「测试演示专用」已有店长：<b style="color:#ff6a00">张明</b>。一个门店仅能设置一名店长，您可联系现任店长 <b>张明</b> 转移店长身份；转移完成前原店长继续有效。</div>'
+      ? '<div style="line-height:2;color:#555">当前门店「测试演示专用」已有店长：<b style="color:#ff6a00">'+curLeaderName()+'</b>。一个门店仅能设置一名店长，您可联系现任店长 <b>'+curLeaderName()+'</b> 转移店长身份；转移完成前原店长继续有效。</div>'
       : '<div style="line-height:2;color:#555">当前门店暂无店长。完成个人实名认证与药店认证后，申请者将<b style="color:#ff6a00">自动成为本店店长</b>，并直接获得店长默认权限。</div>';
     const foot=has
-      ? '<button class="btn-o" onclick="closeModal();toast(\'已提醒现任店长张明转移店长身份（Demo）\')">联系店长转移</button>'
+      ? '<button class="btn-o" onclick="closeModal();toast(\'已提醒现任店长'+curLeaderName()+'转移店长身份（Demo）\')">联系店长转移</button>'
       : '<button class="btn-o" onclick="closeModal();state.shopHasLeader=true;state.role=\'admin\';syncMComboUI();render();toast(\'认证通过，您已成为本店店长（Demo）\')">提交认证</button>';
     openModal('<h3>店长认证</h3>'+body+
       '<div class="perm-sub" style="margin-top:10px">（Demo 演示开关：当前门店<b>'+(has?'已有':'暂无')+'</b>店长，可在左下角「切换 Demo → 门店店长状态」切换查看两种交互）</div>'+
@@ -996,9 +1019,22 @@ document.addEventListener("click",e=>{
       '<div><b>权限范围：</b>仅需求文档「一期考虑」权限，审批通过后按店长确认的功能与数据权限生效</div>'+
       '</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>');return;
   }
+  if(act==="pcInbox"){openPcInbox();return;}
+  if(act==="transferAccept"){
+    const t=state.transfer;if(!t)return;
+    t.status="accepted";state.leaderIdx=t.toIndex;state.shopHasLeader=true;state.role="admin";syncMComboUI();
+    closeModal();render();toast(t.toName+"已接受，自动成为现任店长（Demo）");return;
+  }
+  if(act==="transferReject"){
+    const t=state.transfer;if(!t)return;
+    t.status="rejected";closeModal();render();toast(t.toName+"已拒绝，原店长继续有效（Demo）");return;
+  }
+  if(act==="transferCancel"){
+    state.transfer=null;render();toast("已撤回店长转移邀请（Demo）");return;
+  }
   if(act==="transfer"){
-    const m=MEMBERS[+el.dataset.i];
-    openModal('<h3>转移店长身份</h3><div style="line-height:2;color:#555">目标成员：'+m.name+'（'+m.phone+'）<br>转移完成前原店长继续有效；目标成员需完成实名认证并确认接收。</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'转移申请已发送（Demo）\')">发送转移</button></div>');return;
+    const i=+el.dataset.i,m=MEMBERS[i];
+    openModal('<h3>转移店长身份</h3><div style="line-height:2;color:#555">目标成员：'+m.name+'（'+m.phone+'）<br>发送后该成员将在「客服消息」收到邀请，需其确认接受后身份才会变更；在确认完成前原店长继续有效。您可随时撤回。</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();state.transfer={toIndex:'+i+',toName:\''+m.name+'\',from:curLeaderName(),shop:\'测试演示专用\',status:\'pending\',at:new Date().toLocaleString(\'zh-CN\',{hour12:false})};render();toast(\'转移邀请已发送，请在客服消息中确认（Demo）\')">发送转移</button></div>');return;
   }
   if(act==="disable"){
     const m=MEMBERS[+el.dataset.i];
