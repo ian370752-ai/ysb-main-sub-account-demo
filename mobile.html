@@ -203,6 +203,10 @@ body{font:14px/1.5 "Microsoft YaHei","微软雅黑","PingFang SC",-apple-system,
 .me-grid>div.new{color:#ff6a00;font-weight:600}
 .me-grid .ic{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;position:relative}
 .me-grid .dot{position:absolute;top:-3px;right:-3px;background:#ff4400;color:#fff;border-radius:9px;font-size:9px;padding:0 4px;font-style:normal}
+.notice-row{padding:10px 12px;background:#fff7f0;border:1px solid #ffe0c2;border-radius:8px;font-size:12px;color:#666;line-height:1.7;cursor:pointer}
+.notice-row b{color:#ff6a00}
+.notice-row .ns{float:right;background:#ff6a00;color:#fff;border-radius:8px;padding:0 6px;font-size:10px}
+.leader-tag{font-size:11px;color:#ff6a00;margin-left:6px}
 .ic.c1{background:#5ac8e8}.ic.c2{background:#7fd1c0}.ic.c3{background:#8bc34a}.ic.c4{background:#ffb74d}.ic.c5{background:#ff8a65}.ic.c6{background:#ba9be8}.ic.c7{background:#4fc3f7}.ic.c8{background:#ff7a9c}.ic.c9{background:#ff6a00}
 .me-help{display:flex;background:#fff;margin:0 10px 10px;border-radius:10px;padding:14px 4px}
 .me-help>div{flex:1;text-align:center;color:#555;font-size:11px}
@@ -486,12 +490,16 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
         <!-- 我的药师帮（个人中心，对齐药师帮 App 我的页） -->
         <div class="mpage" id="page-home">
           <div class="me-head">
-            <div class="me-top"><span class="back" data-act="back">‹</span><span class="icons">🎧 ⚙ 🔔</span></div>
+            <div class="me-top"><span class="back" data-act="back">‹</span><span class="icons">🎧 ⚙ <span data-act="appInbox">🔔<i id="appNoticeDot" style="display:none;font-style:normal;color:#fff;background:#ff4400;border-radius:8px;padding:0 4px;font-size:9px">1</i></span></span></div>
             <div class="me-user"><span class="me-avatar">🧑‍⚕️</span><div class="me-uinfo"><div class="me-name">药师60221 <span class="me-real">实名</span></div><div class="me-store" data-act="switchShop"><span data-shop-name>苍城镇联和村委会卫生站</span> ⇄</div></div><span class="me-edit" data-act="openProfile">✎</span></div>
             <div class="me-quick">
               <div><span class="ic q1">🎫</span>优惠券</div><div><span class="ic q2">💰</span>我的财富</div>
               <div><span class="ic c1">📜</span>我的资质</div><div><span class="ic c2">📍</span>收货地址</div><div><span class="ic c3">🧾</span>开票信息</div>
             </div>
+          </div>
+          <div class="me-block" id="noticeBlock">
+            <div class="me-bhd">通知提醒 <span class="all" data-act="appInbox">查看全部 ›</span></div>
+            <div id="noticeList"></div>
           </div>
           <div class="me-block">
             <div class="me-bhd">我的采购单 <span class="all" data-act="goOrders">全部订单 ›</span></div>
@@ -684,7 +692,9 @@ const SHOPS=[
     {nick:'药师22018',name:'唐玲',phone:'18802216644',status:'已移除',time:'2023-10-12'}]}
 ];
 function curShop(){return SHOPS[state.shop]||SHOPS[0];}
-const state={shop:0,page:'cart',role:'admin',grants:{},cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]},osCombo:{buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}},ug:{buyer:{more:false,q:'',hi:-1,open:false,sel:''},payer:{more:false,q:'',hi:-1,open:false,sel:''},canceller:{more:false,q:'',hi:-1,open:false,sel:''}},shopHasLeader:true};
+const state={shop:0,page:'cart',role:'admin',grants:{},cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]},osCombo:{buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}},ug:{buyer:{more:false,q:'',hi:-1,open:false,sel:''},payer:{more:false,q:'',hi:-1,open:false,sel:''},canceller:{more:false,q:'',hi:-1,open:false,sel:''}},shopHasLeader:true,leaders:{},transfer:null};
+function curLeaderIdx(){return state.leaders[state.shop]!==undefined?state.leaders[state.shop]:1;}
+function curLeaderName(){const ms=curShop().members;return (ms[curLeaderIdx()]||ms[1]||{name:'张明'}).name;}
 function isChecked(k){return state.checked[k]!==false;}
 function canViewAllOrders(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allOrders);}
 function canViewAllCarts(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allCarts);}
@@ -819,11 +829,17 @@ function renderMember(){
     (!f.name||m.name.includes(f.name))&&
     (!f.phone||m.phone.includes(f.phone))&&
     (f.status==='全部'||m.status===f.status));
-  h+='<div class="mem-list">'+(list.length?list.map(m=>{
-    const off=m.status!=='生效中';
-    return '<div class="mem-card"><div class="l1">'+m.name+'<span class="nick">'+m.nick+'</span><span class="st'+(off?' off':'')+'">'+m.status+'</span></div>'+
+  h+='<div class="mem-list">'+(list.length?list.map((m,mi)=>{
+    const idx=curShop().members.indexOf(m),off=m.status!=='生效中';
+    const pending=state.transfer&&state.transfer.shop===state.shop&&state.transfer.toIndex===idx&&state.transfer.status==='pending';
+    const isLeader=curLeaderIdx()===idx;
+    let ops='<a data-act="tip">权限管理</a>';
+    if(pending) ops+='<span style="color:#ff6a00">正在转移店长</span>　<a data-act="transferCancel">撤回</a>';
+    else if(isLeader) ops+='<span class="leader-tag">现任店长</span>';
+    else if(state.role!=='memberAdmin') ops+='<a data-act="transfer" data-i="'+idx+'">转移店长身份</a>';
+    return '<div class="mem-card"><div class="l1">'+m.name+(isLeader?'<span class="leader-tag">现任店长</span>':'')+'<span class="nick">'+m.nick+'</span><span class="st'+(off?' off':'')+'">'+m.status+'</span></div>'+
       '<div class="l2">手机号：'+m.phone+'　创建时间：'+m.time+'</div>'+
-      (off?'':'<div class="ops"><a data-act="tip">权限管理</a>'+(state.role!=='memberAdmin'?'<a data-act="tip">转移店长身份</a>':'')+'</div>')+
+      (off?'':'<div class="ops">'+ops+'</div>')+
       '</div>';
   }).join(''):'<div class="mem-empty">没有符合条件的成员</div>')+'</div>';
   area.innerHTML=h;
@@ -889,6 +905,16 @@ function renderShopNames(){
   const name=curShop().name;
   document.querySelectorAll('[data-shop-name]').forEach(el=>{el.textContent=name;});
 }
+function renderNotice(){
+  const box=document.getElementById('noticeList');if(!box)return;
+  const t=state.transfer;
+  if(!t){box.innerHTML='<div style="font-size:12px;color:#999">暂无通知</div>';}
+  else{
+    const s=t.status==='pending'?'待确认':t.status==='accepted'?'已接受':'已拒绝';
+    box.innerHTML='<div class="notice-row" data-act="appInbox"><span class="ns">'+s+'</span><b>店长转移邀请</b><br>来自 '+t.from+'　门店：'+(t.shopName||curShop().name)+'<br>目标成员：'+t.toName+(t.status==='pending'?'　点击确认':t.status==='accepted'?'　已成为现任店长':'　已拒绝，原店长继续有效')+'</div>';
+  }
+  const dot=document.getElementById('appNoticeDot');if(dot)dot.style.display=(t&&t.status==='pending')?'inline':'none';
+}
 function render(){
   document.querySelectorAll('.mpage').forEach(p=>p.classList.remove('show'));
   document.getElementById('page-'+state.page).classList.add('show');
@@ -906,7 +932,7 @@ function render(){
     ?'<a data-act="share">分享</a><a class="done" data-act="doneEdit">完成</a>'
     :(canViewAllCarts()?'<a data-act="filter">筛选</a>':'')+'<a data-act="edit">编辑</a>';
   renderCart();renderOrders();renderMember();renderOrderSearch();renderFilter();renderSheet();
-  renderShopNames();
+  renderShopNames();renderNotice();
 }
 function renderFilter(){
   document.getElementById('fopts').innerHTML=allBuyers().map(w=>
@@ -1012,6 +1038,22 @@ document.addEventListener('keydown',e=>{
     else if(e.key==='Escape'){c.open=false;renderUg(k);}
   }
 });
+function openAppInbox(){
+  const t=state.transfer;
+  let body='<h3>通知提醒</h3>';
+  if(!t) body+='<div style="font-size:12px;color:#999;line-height:2">暂无通知</div>';
+  else if(t.status==='pending') body+='<div style="border:1px solid #eee;border-radius:8px;padding:12px;font-size:12px;color:#555;line-height:1.9">'+
+    '<div style="font-weight:600;color:#333">店长转移邀请</div>'+
+    '<div>来自：<b>'+t.from+'</b>　门店：'+(t.shopName||curShop().name)+'</div>'+
+    '<div>目标成员：<b style="color:#ff6a00">'+t.toName+'</b>　时间：'+t.at+'</div>'+
+    '<div>对方邀请您成为该门店店长，请确认是否接受。在确认完成前原店长继续有效。</div>'+
+    '<div class="foot"><button data-act="transferReject">拒绝</button><button class="ok" data-act="transferAccept">接受</button></div></div>';
+  else body+='<div style="border:1px solid #eee;border-radius:8px;padding:12px;font-size:12px;color:#555;line-height:1.9">'+
+    '<div style="font-weight:600;color:#333">店长转移邀请（'+(t.status==='accepted'?'已接受':'已拒绝')+'）</div>'+
+    '<div>来自：'+t.from+'　门店：'+(t.shopName||curShop().name)+'　目标成员：'+t.toName+'</div>'+
+    '<div>'+(t.status==='accepted'?'已接受，'+t.toName+'已成为现任店长。':'已拒绝，转移流程结束，原店长继续有效。')+'</div></div>';
+  modal(body+'<div class="foot"><button onclick="closeModal()">关闭</button></div>');
+}
 document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeModal();};
 document.addEventListener('click',e=>{
   const mt=e.target.closest('[data-mt]');
@@ -1026,6 +1068,24 @@ document.addEventListener('click',e=>{
     render();return;
   }
   if(act==='tip'){toast('Demo 交互占位');return;}
+  if(act==='appInbox'){openAppInbox();return;}
+  if(act==='transferAccept'){
+    const t=state.transfer;if(!t)return;
+    t.status='accepted';state.leaders[t.shop]=t.toIndex;state.shopHasLeader=true;state.role='admin';
+    closeModal();render();toast(t.toName+'已接受，自动成为现任店长（Demo）');return;
+  }
+  if(act==='transferReject'){
+    const t=state.transfer;if(!t)return;
+    t.status='rejected';closeModal();render();toast(t.toName+'已拒绝，原店长继续有效（Demo）');return;
+  }
+  if(act==='transferCancel'){
+    state.transfer=null;render();toast('已撤回店长转移邀请（Demo）');return;
+  }
+  if(act==='transfer'){
+    const idx=Number(el.dataset.i),m=curShop().members[idx];
+    modal('<h3>转移店长身份</h3><div style="font-size:12px;color:#555;line-height:1.9">目标成员：'+m.name+'（'+m.phone+'）<br>发送后该成员将在「通知提醒」收到邀请，需其确认接受后身份才会变更；在确认完成前原店长继续有效。您可随时撤回。</div>'+
+      '<div class="foot"><button onclick="closeModal()">取消</button><button class="ok" onclick="closeModal();state.transfer={shop:'+state.shop+',toIndex:'+idx+',toName:\''+m.name+'\',from:curLeaderName(),shopName:\''+curShop().name+'\',status:\'pending\',at:new Date().toLocaleString(\'zh-CN\',{hour12:false})};render();toast(\'转移邀请已发送，请在通知提醒中确认（Demo）\')">发送转移</button></div>');return;
+  }
   if(act==='switchShop'){
     modal('<h3>切换门店</h3><div style="font-size:12px;color:#999;margin-bottom:4px">当前门店：'+curShop().name+'</div>'+
       SHOPS.map((sp,i)=>'<div class="shop-opt'+(i===state.shop?' cur':'')+'" data-act="pickShop" data-i="'+i+'">'+sp.name+(i===state.shop?'<span class="ok">当前</span>':'')+'</div>').join('')+
@@ -1039,10 +1099,10 @@ document.addEventListener('click',e=>{
   if(act==='certShop'){
     const has=state.shopHasLeader;
     const body=has
-      ? '<div style="line-height:2;color:#555">当前门店「'+curShop().name+'」已有店长：<b style="color:#ff6a00">张明</b>。一个门店仅能设置一名店长，您可联系现任店长 <b>张明</b> 转移店长身份；转移完成前原店长继续有效。</div>'
+      ? '<div style="line-height:2;color:#555">当前门店「'+curShop().name+'」已有店长：<b style="color:#ff6a00">'+curLeaderName()+'</b>。一个门店仅能设置一名店长，您可联系现任店长 <b>'+curLeaderName()+'</b> 转移店长身份；转移完成前原店长继续有效。</div>'
       : '<div style="line-height:2;color:#555">当前门店暂无店长。完成个人实名认证与药店认证后，申请者将<b style="color:#ff6a00">自动成为本店店长</b>，并直接获得店长默认权限。</div>';
     const foot=has
-      ? '<button onclick="closeModal();toast(\'已提醒现任店长张明转移店长身份（Demo）\')">联系店长转移</button>'
+      ? '<button onclick="closeModal();toast(\'已提醒现任店长'+curLeaderName()+'转移店长身份（Demo）\')">联系店长转移</button>'
       : '<button onclick="closeModal();state.shopHasLeader=true;state.role=\'admin\';render();toast(\'认证通过，您已成为本店店长（Demo）\')">提交认证</button>';
     modal('<h3>店长认证</h3>'+body+'<div class="foot"><button onclick="closeModal()">关闭</button>'+foot+'</div>');return;
   }
