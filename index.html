@@ -234,6 +234,9 @@ table.cart .col-op{width:70px;text-align:center}
 .cg-maker{color:#999;font-size:12px;margin-top:2px}
 .cg-code{color:#999;font-size:11px;margin-top:2px}
 .cg-date{color:#999;font-size:12px;margin-top:2px}
+.cg-addinfo{color:#888;font-size:12px;margin-top:3px;line-height:1.6}
+.cg-addinfo .who{color:#2f7de1}
+.cg-addinfo .at{color:#aaa}
 .cart-price{color:#333;font-weight:700}
 .cart-step{display:inline-flex;align-items:center;border:1px solid #ddd;height:26px}
 .cart-step button{width:24px;height:24px;border:0;background:#f7f7f7;color:#666;font-size:15px;line-height:1}
@@ -369,6 +372,10 @@ table.cart .col-op{width:70px;text-align:center}
     <button data-role="memberAdmin">店员（有修改用户权限）</button>
     <button data-role="guest">未认证用户视图</button>
   </div></div>
+  <div class="pgroup"><div class="plab">门店店长状态</div><div class="seg" id="leaderSeg">
+    <button data-leader="1" class="on">已有店长</button>
+    <button data-leader="0">暂无店长</button>
+  </div></div>
   <div class="demo-note" id="demoNote"></div>
 </div>
 
@@ -426,12 +433,14 @@ const ORDER_OPS={};const ORDER_CODES=[574070514677545,574070514677531,5740705146
 const CART=[
   {id:"c1",name:"湛江市祥泰药业",badge:"赠",pack:"满6000元起配包邮",note:"满600元包邮，还差520.20元，+运费30.00元",ship:"",countText:"已选商品共6种，小计：¥79.80",
    adds:[{w:"张明",t:"2026-12-08 14:32"}],
-   items:[{name:"999 感冒灵颗粒",spec:"10g*9袋",maker:"华润三九医药股份有限公司",code:"XJ01MA274AA001002100226",price:"13.30",valid:"2027-10-31",prod:"2025-11-07",qty:6,limit:"限购10盒",amount:"79.80",who:"张明",at:"2026-12-08 14:32",img:"💊"}]},
+   items:[{name:"999 感冒灵颗粒",spec:"10g*9袋",maker:"华润三九医药股份有限公司",code:"XJ01MA274AA001002100226",price:"13.30",valid:"2027-10-31",prod:"2025-11-07",qty:6,limit:"限购10盒",amount:"79.80",who:"张明",at:"2026-12-08 14:32",img:"💊",
+     adds:[{w:"张明",t:"2026-12-08 14:32"},{w:"陈艳",t:"2026-12-10 09:26"}]}]},
   {id:"c2",name:"乐兴医药连锁药店",badge:"赠",pack:"0元起配 299元包邮",note:"满298元包邮，还差264.88元，+运费8.00元",ship:"辽宁沈阳",countText:"已选商品共1件，小计：¥33.12",
    adds:[{w:"陈艳",t:"2026-12-10 09:26"}],
-   items:[{name:"可乐必妥 左氧氟沙星片",spec:"0.5g*4片",maker:"北京吉洛华制药有限公司",code:"XJ01MA274AA001002100226",price:"33.12",valid:"2026-08-17",prod:"2026-08-08",qty:1,limit:"",amount:"33.12",who:"陈艳",at:"2026-12-10 09:26",img:"🧴"}]}
+   items:[{name:"可乐必妥 左氧氟沙星片",spec:"0.5g*4片",maker:"北京吉洛华制药有限公司",code:"XJ01MA274AA001002100226",price:"33.12",valid:"2026-08-17",prod:"2026-08-08",qty:1,limit:"",amount:"33.12",who:"陈艳",at:"2026-12-10 09:26",img:"🧴",
+     adds:[{w:"陈艳",t:"2026-12-10 09:26"}]}]}
 ];
-const state={page:"home",role:"admin",orderStatus:"全部订单",grants:{},buyers:[],buyerDraft:[],payerDraft:[],payerApplied:[],cancelDraft:[],cancelApplied:[],cartDraft:[],cartApplied:[],cartKwApplied:"",cartCollapsed:{},guestApply:null};
+const state={page:"home",role:"admin",orderStatus:"全部订单",grants:{},buyers:[],buyerDraft:[],payerDraft:[],payerApplied:[],cancelDraft:[],cancelApplied:[],cartDraft:[],cartApplied:[],cartKwApplied:"",cartCollapsed:{},guestApply:null,shopHasLeader:true};
 function isAdminRole(){return state.role==="admin";}
 function canManageMembers(){return state.role==="admin"||state.role==="memberAdmin";}
 function canViewAllOrders(){return state.role==="admin"||((state.role==="member"||state.role==="memberAdmin")&&!!state.grants.allOrders);}
@@ -614,12 +623,13 @@ function renderCart(){
        '<div class="shop-note">'+s.name+' '+s.note+'　<a data-act="tip">去凑单 ›</a>'+(s.ship?'　发货地：'+s.ship:'')+'</div></td></tr>';
     if(!collapsed) x.items.forEach((it,ii)=>{
       const amt=(parseFloat(it.price)*it.qty).toFixed(2);
+      const adds=(it.adds||[{w:it.who,t:it.at}]).map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 加购</div>').join('');
       h+='<tr><td><input type="checkbox" checked></td>'+
-         '<td><div class="cg"><div class="cg-img">'+it.img+'</div><div><div class="cg-name">'+it.name+'</div><div class="cg-spec">'+it.spec+'</div><div class="cg-maker">'+it.maker+'</div>'+(it.code?'<div class="cg-code">'+it.code+'</div>':'')+'<div class="cg-date">有效期至：'+it.valid+'　生产日期：'+it.prod+'</div></div></div></td>'+
+         '<td><div class="cg"><div class="cg-img">'+it.img+'</div><div><div class="cg-name">'+it.name+'</div><div class="cg-spec">'+it.spec+'</div><div class="cg-maker">'+it.maker+'</div>'+(it.code?'<div class="cg-code">'+it.code+'</div>':'')+'<div class="cg-date">有效期至：'+it.valid+'　生产日期：'+it.prod+'</div><div class="cg-addinfo">'+adds+'</div></div></div></td>'+
          '<td><span class="cart-price">¥'+it.price+'</span></td>'+
          '<td><div class="cart-step"><button data-act="cartQty" data-d="-1" data-s="'+s.id+'" data-i="'+ii+'">−</button><input value="'+it.qty+'" readonly><button data-act="cartQty" data-d="1" data-s="'+s.id+'" data-i="'+ii+'">+</button></div>'+(it.limit?'<div class="cart-limit">'+it.limit+'</div>':'')+'</td>'+
          '<td><span class="cart-amt">¥'+amt+'</span></td>'+
-         '<td><a class="cart-del" data-act="tip">删除</a></td></tr>';
+         '<td><a class="cart-del" data-act="cartDelOne" data-s="'+s.id+'" data-i="'+ii+'">删除</a></td></tr>';
     });
     h+='<tr><td colspan="6"><div class="cart-sum">'+s.countText+'　<a data-act="cartToggle" data-s="'+s.id+'">'+(collapsed?'展开商品 ⌄':'收起商品 ⌃')+'</a></div></td></tr>';
   });
@@ -627,9 +637,9 @@ function renderCart(){
   let kinds=0,pieces=0,total=0;
   shops.forEach(x=>x.items.forEach(it=>{kinds++;pieces+=it.qty;total+=parseFloat(it.price)*it.qty;}));
   h+='<div class="cart-foot"><div class="cart-promo">🎁 凑单优惠　专享券再买887.08元，可减20.00元　<a data-act="tip" style="color:#ff6a00">去凑单 ›</a></div>'+
-     '<label class="chk-all"><input type="checkbox" checked>全选</label><span class="foot-ops"><a data-act="tip">删除选中商品</a>　<a data-act="tip">清理购物车</a></span>'+
+     '<label class="chk-all"><input type="checkbox" checked>全选</label><span class="foot-ops"><a data-act="cartDelSel">删除选中商品</a>　<a data-act="cartClear">清理购物车</a></span>'+
      '<span class="foot-total">已选择 '+kinds+' 种商品　共 '+pieces+' 件　合计：<b>¥'+total.toFixed(2)+'</b></span>'+
-     '<button class="btn-checkout" data-act="tip">去结算</button></div>';
+     '<button class="btn-checkout" data-act="checkout">去结算</button></div>';
   area.innerHTML=h;
 }
 function permChips(role){
@@ -713,8 +723,8 @@ function drawMemberTable(){
   list.forEach((m,i)=>{
     const ops=m.status==="生效中"
       ? (state.role==="memberAdmin"
-          ? '<a data-act="perm" data-i="'+i+'">修改权限</a>　<a data-act="disable" data-i="'+i+'">禁用</a>'
-          : '<a data-act="perm" data-i="'+i+'">修改权限</a>　<a data-act="transfer" data-i="'+i+'">转移店长身份</a>　<a data-act="disable" data-i="'+i+'">禁用</a>')
+          ? '<a data-act="perm" data-i="'+i+'">修改权限</a>'
+          : '<a data-act="perm" data-i="'+i+'">修改权限</a>　<a data-act="transfer" data-i="'+i+'">转移店长身份</a>')
       : '<span style="color:#bbb">已移除</span>';
     h+='<tr><td>'+m.nick+'</td><td>'+m.name+'</td><td>'+m.phone+'</td><td>'+m.status+'</td><td>'+m.time+'</td><td>'+ops+'</td></tr>';
   });
@@ -763,7 +773,7 @@ function render(){
     : state.role==="member"
     ? "店员视图：成员通过采购权限自动加入，仅展示自己的权限，我的订单仅展示本人订单。"
     : state.role==="memberAdmin"
-    ? "店员（有修改用户权限）：角色为店员，可见成员管理（修改权限/禁用，无转移店长身份），权限清单含“修改用户权限”；订单仅展示本人订单。"
+    ? "店员（有修改用户权限）：角色为店员，可见成员管理（仅修改权限，无转移店长身份、无禁用），权限清单含“修改用户权限”；订单仅展示本人订单。"
     : "未认证用户视图：尚未加入药店，获取采购权限后即自动成为成员；暂无权限与订单。";
   document.getElementById("searchInput").value = state.page==="orders" ? "1211头孢克肟颗粒 测试" : "999 感冒灵颗粒";
   document.getElementById("hotwords").innerHTML = state.page==="orders"
@@ -816,6 +826,7 @@ function render(){
   window.addEventListener('resize',()=>{if(panel.classList.contains('open'))place();});
 })();
 document.getElementById("pageSeg").onclick=e=>{const b=e.target.closest("button[data-page]");if(!b)return;state.page=b.dataset.page;render();};
+document.getElementById("leaderSeg").onclick=e=>{const b=e.target.closest("button[data-leader]");if(!b)return;state.shopHasLeader=b.dataset.leader==="1";document.querySelectorAll("#leaderSeg button").forEach(x=>x.classList.toggle("on",x===b));render();};
 document.getElementById("roleSeg").onclick=e=>{const b=e.target.closest("button[data-role]");if(!b)return;state.role=b.dataset.role;state.grants={};state.buyers=[];state.buyerDraft=[];state.payerDraft=[];state.payerApplied=[];state.cancelDraft=[];state.cancelApplied=[];state.cartDraft=[];state.cartApplied=[];state.cartKwApplied="";state.cartCollapsed={};syncMComboUI();render();};
 document.getElementById("orderTabs").onclick=e=>{const a=e.target.closest("a[data-status]");if(!a)return;state.orderStatus=a.dataset.status;document.querySelectorAll("#orderTabs a").forEach(x=>x.classList.toggle("cur",x===a));renderOrders();};
 document.getElementById("mask").onclick=e=>{if(e.target.id==="mask")closeModal();};
@@ -835,7 +846,16 @@ document.addEventListener("click",e=>{
   }
   if(act==="cert"){
     if(state.role==="guest"){ openApplyModal(); return; }
-    openModal('<h3>店长认证</h3><div style="line-height:2;color:#555">申请成为本店店长需完成个人实名认证与药店认证；一个门店仅能设置一名店长。认证通过后自动获得权限清单中的店长默认权限。</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'认证申请已提交（Demo）\')">提交认证</button></div>');return;
+    const has=state.shopHasLeader;
+    const body=has
+      ? '<div style="line-height:2;color:#555">当前门店「测试演示专用」已有店长：<b style="color:#ff6a00">张明</b>。一个门店仅能设置一名店长，您可联系现任店长 <b>张明</b> 转移店长身份；转移完成前原店长继续有效。</div>'
+      : '<div style="line-height:2;color:#555">当前门店暂无店长。完成个人实名认证与药店认证后，申请者将<b style="color:#ff6a00">自动成为本店店长</b>，并直接获得店长默认权限。</div>';
+    const foot=has
+      ? '<button class="btn-o" onclick="closeModal();toast(\'已提醒现任店长张明转移店长身份（Demo）\')">联系店长转移</button>'
+      : '<button class="btn-o" onclick="closeModal();state.shopHasLeader=true;state.role=\'admin\';syncMComboUI();render();toast(\'认证通过，您已成为本店店长（Demo）\')">提交认证</button>';
+    openModal('<h3>店长认证</h3>'+body+
+      '<div class="perm-sub" style="margin-top:10px">（Demo 演示开关：当前门店<b>'+(has?'已有':'暂无')+'</b>店长，可在左下角「切换 Demo → 门店店长状态」切换查看两种交互）</div>'+
+      '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button>'+foot+'</div>');return;
   }
   if(act==="applyJoin"){ openApplyModal(); return; }
   if(act==="submitApply"){
@@ -902,6 +922,25 @@ document.addEventListener("click",e=>{
     const it=s.items[+el.dataset.i];if(!it)return;
     it.qty=Math.max(1,Math.min(99,it.qty+(+el.dataset.d)));renderCart();return;
   }
+  if(act==="cartDelOne"){
+    const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
+    const name=s.items[+el.dataset.i].name;
+    s.items.splice(+el.dataset.i,1);renderCart();toast('已从购物车删除「'+name+'」（Demo）');return;
+  }
+  if(act==="cartDelSel"){
+    const n=CART.reduce((a,s)=>a+s.items.length,0);
+    if(!n){toast('请先勾选要删除的商品');return;}
+    CART.forEach(s=>s.items=[]);renderCart();toast('已删除选中的 '+n+' 种商品（Demo）');return;
+  }
+  if(act==="cartClear"){
+    CART.forEach(s=>s.items=[]);renderCart();toast('已清理购物车（Demo）');return;
+  }
+  if(act==="checkout"){
+    const who=[...new Set(CART.flatMap(s=>s.items.map(i=>i.who)))];
+    openModal('<h3>去结算</h3><div class="perm-sub">可选择以门店成员身份结算购物车（店长可代其他成员结算）。</div>'+
+      '<div class="form-row"><label>结算成员</label><select id="checkoutWho">'+who.map(w=>'<option>'+w+'</option>').join('')+'</select></div>'+
+      '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'已提交结算（结算成员：\'+document.getElementById(\'checkoutWho\').value+\'）（Demo）\')">提交订单</button></div>');return;
+  }
   if(act==="payDetail"){const pd=el.closest(".pay-detail");if(pd)pd.classList.toggle("open");return;}
   if(act==="opLog"||act==="orderDetail"){
     const kw=comboVal("kw").toLowerCase(),store=comboVal("store");
@@ -926,8 +965,8 @@ document.addEventListener("click",e=>{
         '<div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>';
       openModal(dh,true);return;
     }
-    let h='<h3>操作记录 - '+o.no+'</h3><div class="perm-sub">该订单由门店成员协作完成，以下为完整操作流水（谁下单、谁支付、谁发起售后等）。</div>'+
-      '<table class="grid"><thead><tr><th>操作时间</th><th>操作人</th><th>操作类型</th><th>说明</th></tr></thead><tbody>';
+    let h='<h3>操作记录 - '+o.no+'</h3><div class="perm-sub">展示提交订单、支付、取消、发货、确认收货、售后申请、退款结果等关键业务事件。能查看该订单的用户均可查看完整操作记录，记录显示实际操作人、时间与结果，不因操作人隐藏；浏览订单、下载发票等普通查看行为不进入操作记录。</div>'+
+      '<table class="grid"><thead><tr><th>操作时间</th><th>操作人</th><th>操作类型</th><th>结果说明</th></tr></thead><tbody>';
     o.ops.forEach(x=>{h+='<tr><td>'+x.t+'</td><td><span style="color:#2f7de1">'+x.w+'</span></td><td>'+x.a+'</td><td>'+x.n+'</td></tr>';});
     h+='</tbody></table><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>';
     openModal(h,true);return;
