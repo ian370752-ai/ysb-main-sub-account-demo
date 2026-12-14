@@ -53,6 +53,9 @@ body{font:14px/1.5 "Microsoft YaHei","微软雅黑","PingFang SC",-apple-system,
 .pname{font-size:14px;color:#222;line-height:1.4}
 .pmaker{color:#999;font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pdate{color:#999;font-size:11px;margin-top:2px}
+.padd{color:#999;font-size:11px;margin-top:4px;line-height:1.5}
+.padd .who{color:#2f7de1}
+.padd .at{color:#bbb}
 .pbottom{display:flex;align-items:center;margin-top:6px}
 .price{color:#ff3300;font-size:17px;font-weight:600}
 .price small{font-size:11px;font-weight:400}
@@ -366,7 +369,7 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
           <div class="cartfoot">
             <label class="all"><span class="chk" id="cartAll" data-act="cartAll">✓</span>全选</label>
             <div class="total"><div class="big" id="cartTotal">合计: ¥1059.00</div><div class="det" data-act="tip">明细∨</div></div>
-            <button class="checkout" data-act="tip" id="checkoutBtn">结算(2)</button>
+            <button class="checkout" data-act="checkoutApp" id="checkoutBtn">结算(2)</button>
           </div>
           <div class="editbar" id="editBar">
             <label class="all"><span class="chk" id="editAll" data-act="cartAll">✓</span>全选</label>
@@ -590,6 +593,10 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
   <div class="seg" id="roleSeg">
     <button data-role="admin" class="on">店长</button><button data-role="member">店员</button><button data-role="guest">未认证用户</button>
   </div>
+  <div class="lab">门店店长状态</div>
+  <div class="seg" id="leaderSeg">
+    <button data-leader="1" class="on">已有店长</button><button data-leader="0">暂无店长</button>
+  </div>
   <div class="note" id="note">店长视图：可见全店成员购物车与订单，店铺行显示加购人，可用加购用户筛选。</div>
 </div>
 
@@ -597,10 +604,12 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
 const CART=[
   {id:'s1',name:'康正中药',badge:'10元起配 199元包邮',coupon:'店铺券 再买121.00元，可享9折',
    adds:[{w:'梁颖愉',t:'12-08 14:32'}],
-   items:[{name:'竹节参250g/袋',maker:'湖南康正中药饮片有限公司',price:379,qty:1,who:'梁颖愉',at:'12-08 14:32',img:'🌿',tag:'中药'}]},
+   items:[{name:'竹节参250g/袋',maker:'湖南康正中药饮片有限公司',price:379,qty:1,who:'梁颖愉',at:'12-08 14:32',img:'🌿',tag:'中药',
+     adds:[{w:'梁颖愉',t:'12-08 14:32'},{w:'张明',t:'12-09 10:15'}]}]},
   {id:'s2',name:'河北汉枫药业',badge:'0元起配 0元包邮',coupon:'',
    adds:[{w:'张明',t:'12-09 10:15'}],
-   items:[{name:'竹节参0.5kg/袋',maker:'河北汉枫药业有限公司',date:'生产日期:2026-01-16',price:680,qty:1,who:'张明',at:'12-09 10:15',img:'🫘',tag:'中药'}]}
+   items:[{name:'竹节参0.5kg/袋',maker:'河北汉枫药业有限公司',date:'生产日期:2026-01-16',price:680,qty:1,who:'张明',at:'12-09 10:15',img:'🫘',tag:'中药',
+     adds:[{w:'张明',t:'12-09 10:15'}]}]}
 ];
 const ORDERS=[
   {id:'YS2126120863707821',time:'12-08 14:48',st:'整单退款完成',status:'退款/售后',who:'梁颖愉',
@@ -675,7 +684,7 @@ const SHOPS=[
     {nick:'药师22018',name:'唐玲',phone:'18802216644',status:'已移除',time:'2023-10-12'}]}
 ];
 function curShop(){return SHOPS[state.shop]||SHOPS[0];}
-const state={shop:0,page:'cart',role:'admin',grants:{},cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]},osCombo:{buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}},ug:{buyer:{more:false,q:'',hi:-1,open:false,sel:''},payer:{more:false,q:'',hi:-1,open:false,sel:''},canceller:{more:false,q:'',hi:-1,open:false,sel:''}}};
+const state={shop:0,page:'cart',role:'admin',grants:{},cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]},osCombo:{buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}},ug:{buyer:{more:false,q:'',hi:-1,open:false,sel:''},payer:{more:false,q:'',hi:-1,open:false,sel:''},canceller:{more:false,q:'',hi:-1,open:false,sel:''}},shopHasLeader:true};
 function isChecked(k){return state.checked[k]!==false;}
 function canViewAllOrders(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allOrders);}
 function canViewAllCarts(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allCarts);}
@@ -711,12 +720,14 @@ function renderCart(){
        '<div class="divider"></div><div class="sum-line">小计: <b>¥'+sub.toFixed(2)+'</b><span class="up" data-act="tip">收起 ⌃</span></div>';
     items.forEach(i=>{
       const ik=s.id+'|'+i.name;
+      const adds=(i.adds||[{w:i.who,t:i.at}]).map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 加购</div>').join('');
       h+='<div class="item"><span class="chk'+(isChecked(ik)?'':' off')+'" data-act="chkItem" data-k="'+ik+'">✓</span><div class="pimg">'+i.img+'<span class="tag">'+i.tag+'</span></div><div class="pinfo">'+
          '<div class="pname">'+i.name+'</div><div class="pmaker">'+i.maker+'</div>'+(i.date?'<div class="pdate">'+i.date+'</div>':'')+
          '<div class="pbottom"><span class="price">¥'+i.price.toFixed(2)+'</span><span class="stepper">'+
          '<button data-act="qty" data-d="-1" data-s="'+s.id+'" data-n="'+i.name+'">−</button><input value="'+i.qty+'" readonly>'+
          '<button data-act="qty" data-d="1" data-s="'+s.id+'" data-n="'+i.name+'">＋</button></span></div>'+
-         '<div class="single">单品小计: ¥'+(i.price*i.qty).toFixed(2)+'</div></div></div>';
+         '<div class="single">单品小计: ¥'+(i.price*i.qty).toFixed(2)+'</div>'+
+         '<div class="padd">'+adds+'</div></div></div>';
     });
     h+='</div>';
   });
@@ -812,7 +823,7 @@ function renderMember(){
     const off=m.status!=='生效中';
     return '<div class="mem-card"><div class="l1">'+m.name+'<span class="nick">'+m.nick+'</span><span class="st'+(off?' off':'')+'">'+m.status+'</span></div>'+
       '<div class="l2">手机号：'+m.phone+'　创建时间：'+m.time+'</div>'+
-      (off?'':'<div class="ops"><a data-act="tip">权限管理</a><a data-act="tip">转移店长身份</a><a class="warn" data-act="tip">禁用</a></div>')+
+      (off?'':'<div class="ops"><a data-act="tip">权限管理</a>'+(state.role!=='memberAdmin'?'<a data-act="tip">转移店长身份</a>':'')+'</div>')+
       '</div>';
   }).join(''):'<div class="mem-empty">没有符合条件的成员</div>')+'</div>';
   area.innerHTML=h;
@@ -959,6 +970,7 @@ function renderSheet(){
   window.addEventListener('resize',()=>{if(panel.classList.contains('open'))place();});
 })();
 document.getElementById('pageSeg').onclick=e=>{const b=e.target.closest('button[data-page]');if(!b)return;state.page=b.dataset.page;render();};
+document.getElementById('leaderSeg').onclick=e=>{const b=e.target.closest('button[data-leader]');if(!b)return;state.shopHasLeader=b.dataset.leader==='1';document.querySelectorAll('#leaderSeg button').forEach(x=>x.classList.toggle('on',x===b));render();};
 document.getElementById('roleSeg').onclick=e=>{const b=e.target.closest('button[data-role]');if(!b)return;state.role=b.dataset.role;state.grants={};state.cartApplied=[];state.cartDraft=[];render();};
 document.getElementById('orderTabs').onclick=e=>{const a=e.target.closest('a[data-st]');if(!a)return;state.orderStatus=a.dataset.st;document.querySelectorAll('#orderTabs a').forEach(x=>x.classList.toggle('cur',x===a));renderOrders();};
 document.addEventListener('input',e=>{
@@ -1024,7 +1036,16 @@ document.addEventListener('click',e=>{
     if(!isNaN(i)&&SHOPS[i]){state.shop=i;closeModal();render();toast('已切换至'+SHOPS[i].name);}
     return;
   }
-  if(act==='certShop'){modal('<h3>店长认证</h3><div style="line-height:2;color:#555">申请成为本店店长需完成个人实名认证与药店认证；一个门店仅能设置一名店长。认证通过后自动获得店长默认权限。</div><div class="foot"><button onclick="closeModal()">关闭</button></div>');return;}
+  if(act==='certShop'){
+    const has=state.shopHasLeader;
+    const body=has
+      ? '<div style="line-height:2;color:#555">当前门店「'+curShop().name+'」已有店长：<b style="color:#ff6a00">张明</b>。一个门店仅能设置一名店长，您可联系现任店长 <b>张明</b> 转移店长身份；转移完成前原店长继续有效。</div>'
+      : '<div style="line-height:2;color:#555">当前门店暂无店长。完成个人实名认证与药店认证后，申请者将<b style="color:#ff6a00">自动成为本店店长</b>，并直接获得店长默认权限。</div>';
+    const foot=has
+      ? '<button onclick="closeModal();toast(\'已提醒现任店长张明转移店长身份（Demo）\')">联系店长转移</button>'
+      : '<button onclick="closeModal();state.shopHasLeader=true;state.role=\'admin\';render();toast(\'认证通过，您已成为本店店长（Demo）\')">提交认证</button>';
+    modal('<h3>店长认证</h3>'+body+'<div class="foot"><button onclick="closeModal()">关闭</button>'+foot+'</div>');return;
+  }
   if(act==='mfSearch'){
     state.memFilter={
       nick:(document.getElementById('mfNick')?.value||'').trim(),
@@ -1036,7 +1057,7 @@ document.addEventListener('click',e=>{
   if(act==='mfReset'){state.memFilter={nick:'',name:'',phone:'',status:'生效中'};renderMember();return;}
   if(act==='opLog'){
     const o=ORDERS.find(x=>x.id===el.dataset.id);if(!o)return;
-    modal('<h3>操作记录</h3><div style="font-size:13px;color:#555;line-height:1.9">订单号：'+o.id+'<br>'+
+    modal('<h3>操作记录</h3><div class="perm-sub" style="font-size:12px;color:#999;line-height:1.6">展示提交订单、支付、取消、发货、确认收货、售后申请、退款结果等关键事件；显示实际操作人、时间与结果，不因操作人隐藏；浏览订单、下载发票等普通查看行为不进入操作记录。</div><div style="font-size:13px;color:#555;line-height:1.9">订单号：'+o.id+'<br>'+
       o.ops.map(x=>'<div><span style="color:#999">'+x.t+'</span>　<span style="color:#2f7de1">'+x.w+'</span>　'+x.a+'</div>').join('')+
       '</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>');return;
   }
@@ -1110,6 +1131,12 @@ document.addEventListener('click',e=>{
     let n=0;
     CART.forEach(s=>{const before=s.items.length;s.items=s.items.filter(i=>!isChecked(s.id+'|'+i.name));n+=before-s.items.length;});
     state.checked={};render();toast(n?('已删除 '+n+' 件商品（Demo）'):'请先选中要删除的商品');return;
+  }
+  if(act==='checkoutApp'){
+    const who=allBuyers();
+    modal('<h3>去结算</h3><div class="perm-sub">可选择以门店成员身份结算购物车（店长可代其他成员结算）。</div>'+
+      '<div class="form-row"><label>结算成员</label><select id="checkoutWho">'+who.map(w=>'<option>'+w+'</option>').join('')+'</select></div>'+
+      '<div class="foot"><button onclick="closeModal()">取消</button><button onclick="closeModal();toast(\'已提交结算（结算成员：\'+document.getElementById(\'checkoutWho\').value+\'）（Demo）\')">提交订单</button></div>');return;
   }
   // 商家筛选弹层
   if(act==='filter'){document.getElementById('shade').classList.add('open');document.getElementById('bsheet').classList.add('open');renderSheet();return;}
